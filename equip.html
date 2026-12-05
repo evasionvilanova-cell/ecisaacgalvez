@@ -313,6 +313,16 @@
     .rider-img-wrap { background: linear-gradient(135deg, rgba(252,68,157,0.08), rgba(196,32,122,0.08)); }
     .rider-card { will-change: transform; }
 
+      /* Temporades */
+    .tp-tabs { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin: -1.5rem auto 2.5rem; max-width: 900px; }
+    .tp-tab { border: 1.5px solid rgba(252,68,157,.3); background: #fff; color: #6b3a55; border-radius: 50px; padding: .6rem 1.3rem; font-family: inherit; font-weight: 800; font-size: .85rem; letter-spacing: .06em; cursor: pointer; transition: all .2s; }
+    .tp-tab:hover { border-color: #fc449d; color: #fc449d; }
+    .tp-tab.on { background: linear-gradient(135deg,#fc449d,#c4207a); color: #fff; border-color: transparent; box-shadow: 0 8px 22px rgba(252,68,157,.35); }
+    .tp-tab.hist { border-style: dashed; }
+    .tp-sub { color: #6b3a55; font-size: .95rem; margin-top: .6rem; }
+    .tp-years { display: flex; gap: 4px; flex-wrap: wrap; margin-top: .45rem; }
+    .tp-years span { background: rgba(252,68,157,.1); color: #c4207a; font-size: .65rem; font-weight: 800; padding: 2px 8px; border-radius: 20px; }
+    .rider-card .rider-img-wrap:empty { background: linear-gradient(135deg,#1a0a12,#5a1040); min-height: 200px; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
@@ -373,7 +383,9 @@
     <div class="riders-header reveal">
       <div class="section-tag">Els nostres atletes</div>
       <h2>Presentació de l'equip</h2>
+      <p class="tp-sub" id="tp-sub"></p>
     </div>
+    <div class="tp-tabs" id="tp-tabs" hidden></div>
     <div class="riders-grid" id="riders-grid">
 
       <div class="rider-card reveal">
@@ -543,22 +555,63 @@
   </footer>
 
   <script>
-    // Corredors de l'equip: es carreguen des de l'admin (Corredors -> Cadets).
-    // Si encara no n'hi ha cap a la base de dades, es queden els d'aquesta pàgina.
-    document.addEventListener('DOMContentLoaded', function () {
-      ECDB.getAll('corredors').then(function (d) {
-        var l = (d || []).filter(function (r) { return String(r.cat).toLowerCase() === 'cadet'; })
-          .sort(function (a, b) { return (parseInt(a.num, 10) || 999) - (parseInt(b.num, 10) || 999); });
-        if (!l.length) return;
-        document.getElementById('riders-grid').innerHTML = l.map(function (r) {
-          return '<div class="rider-card reveal visible">'
-            + '<div class="rider-img-wrap">' + (r.img ? '<img loading="lazy" decoding="async" src="' + ecEsc(r.img) + '" alt="' + ecEsc(r.name) + '" />' : '') + '</div>'
-            + '<div class="rider-body"><div class="rider-num">Cadet' + (r.num ? ' · #' + ecEsc(r.num) : '') + '</div>'
-            + '<div class="rider-name">' + ecEsc(r.name) + '</div>'
-            + '<span class="rider-cat">' + ecEsc(r.notes || 'Cadet') + '</span></div></div>';
-        }).join('');
-      }).catch(function () {});
-    });
+    // Equip Cadet per temporades (Admin → Corredors → Cadets → Temporada).
+    // Pestanyes: una per temporada (la més nova primer) + «Tots els corredors» (la cronologia).
+    // Si encara no hi ha cadets a la base de dades, es queden els d'aquesta pàgina.
+    (function () {
+      var ALL = [], TPS = [];
+      function card(r, years) {
+        return '<div class="rider-card reveal visible">'
+          + '<div class="rider-img-wrap">' + (r.img ? '<img loading="lazy" decoding="async" src="' + ecEsc(r.img) + '" alt="' + ecEsc(r.name) + '" />' : '') + '</div>'
+          + '<div class="rider-body"><div class="rider-num">Cadet' + (r.num && !years ? ' · #' + ecEsc(r.num) : '') + '</div>'
+          + '<div class="rider-name">' + ecEsc(r.name) + '</div>'
+          + (years ? '<div class="tp-years">' + years.map(function (y) { return '<span>' + ecEsc(y) + '</span>'; }).join('') + '</div>'
+                   : '<span class="rider-cat">' + ecEsc(r.notes || 'Cadet') + '</span>')
+          + '</div></div>';
+      }
+      function show(tp) {
+        var grid = document.getElementById('riders-grid'), sub = document.getElementById('tp-sub');
+        document.querySelectorAll('.tp-tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tp') === tp); });
+        if (tp === '__hist') {
+          // Un corredor per persona (pel nom), amb totes les temporades on ha estat
+          var map = {};
+          ALL.forEach(function (r) {
+            var k = String(r.name).trim().toLowerCase();
+            var y = String(r.temporada || '').trim();
+            if (!map[k]) map[k] = { r: r, years: [] };
+            if (y && map[k].years.indexOf(y) < 0) map[k].years.push(y);
+            if (y && y >= (map[k].r.temporada || '')) map[k].r = r; // foto de la temporada més recent
+          });
+          var list = Object.keys(map).map(function (k) { map[k].years.sort(); return map[k]; })
+            .sort(function (a, b) { return (a.years[0] || '9999').localeCompare(b.years[0] || '9999') || String(a.r.name).localeCompare(String(b.r.name)); });
+          sub.textContent = list.length + ' corredors han format part de l\'equip cadet';
+          grid.innerHTML = list.map(function (x) { return card(x.r, x.years); }).join('');
+        } else {
+          var l = ALL.filter(function (r) { return String(r.temporada || '').trim() === tp; })
+            .sort(function (a, b) { return (parseInt(a.num, 10) || 999) - (parseInt(b.num, 10) || 999); });
+          sub.textContent = tp ? 'Temporada ' + tp + ' · ' + l.length + ' corredors' : '';
+          grid.innerHTML = l.map(function (r) { return card(r); }).join('');
+        }
+        if (history.replaceState) history.replaceState(null, '', tp === TPS[0] ? location.pathname : '?temporada=' + encodeURIComponent(tp === '__hist' ? 'historia' : tp));
+      }
+      window.ecShowTp = show;
+      document.addEventListener('DOMContentLoaded', function () {
+        ECDB.getAll('corredors').then(function (d) {
+          ALL = (d || []).filter(function (r) { return String(r.cat).toLowerCase() === 'cadet'; });
+          if (!ALL.length) return;
+          TPS = ALL.map(function (r) { return String(r.temporada || '').trim(); }).filter(function (t, i, a) { return a.indexOf(t) === i; }).sort().reverse();
+          var tabs = document.getElementById('tp-tabs');
+          if (TPS.length > 1 || (TPS[0] && TPS[0] !== '')) {
+            tabs.innerHTML = TPS.map(function (t) { return '<button class="tp-tab" data-tp="' + ecEsc(t) + '" onclick="ecShowTp(this.getAttribute(\'data-tp\'))">' + (t ? 'Temporada ' + ecEsc(t) : 'Equip') + '</button>'; }).join('')
+              + (TPS.length > 1 ? '<button class="tp-tab hist" data-tp="__hist" onclick="ecShowTp(\'__hist\')">&#x1F4DC; Tots els corredors</button>' : '');
+            tabs.hidden = false;
+          }
+          var q = (location.search.match(/[?&]temporada=([^&]+)/) || [])[1];
+          q = q ? decodeURIComponent(q) : '';
+          show(q === 'historia' && TPS.length > 1 ? '__hist' : (TPS.indexOf(q) > -1 ? q : TPS[0]));
+        }).catch(function () {});
+      });
+    })();
   </script>
   <script>
     const reveals = document.querySelectorAll('.reveal');

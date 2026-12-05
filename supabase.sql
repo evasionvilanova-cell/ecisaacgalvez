@@ -8,7 +8,7 @@
 create table if not exists public.corredors (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz default now(),
-  name text not null, cat text, img text, num text, notes text
+  name text not null, cat text, img text, num text, notes text, temporada text
 );
 
 create table if not exists public.patrocinadors (

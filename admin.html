@@ -442,7 +442,9 @@ html,body{height:100%;font-family:'Montserrat',sans-serif;background:#fff5fb;col
         </div>
         <div class="tc on" id="tc-c">
           <p class="mig" style="margin:0 0 .8rem">Els <b>cadets</b> surten a la pàgina <b>Equip Cadet</b>. Prem &#x270F;&#xFE0F; per canviar el nom, la foto o el dorsal. El dorsal també decideix l'ordre.</p>
-          <div style="display:flex;justify-content:flex-end;gap:.5rem;margin-bottom:1rem"><button class="btn bs" id="rd-imp" style="display:none" onclick="importEquip()">&#x21E9; Importar els cadets de la pàgina Equip</button><button class="btn bp" onclick="openRM('cadet')">+ Cadet</button></div>
+          <div style="display:flex;justify-content:flex-end;gap:.5rem;margin-bottom:1rem"><label style="display:flex;align-items:center;gap:.4rem;font-size:.75rem;font-weight:700;color:#6b3a55;margin-right:auto">Temporada <select id="rd-tp" onchange="loadRiders()" style="padding:.45rem .6rem;border-radius:10px;border:1.5px solid rgba(252,68,157,.25)"></select></label>
+            <button class="btn bs" onclick="novaTemporada()" title="Copia la plantilla d'aquesta temporada a una de nova">&#x2795; Nova temporada</button>
+            <button class="btn bs" id="rd-imp" style="display:none" onclick="importEquip()">&#x21E9; Importar els cadets de la pàgina Equip</button><button class="btn bp" onclick="openRM('cadet')">+ Cadet</button></div>
           <div class="rg" id="rg-cadet"><div class="ld"><div class="spin"></div></div></div>
         </div>
         <div class="tc" id="tc-i">
@@ -545,7 +547,10 @@ html,body{height:100%;font-family:'Montserrat',sans-serif;background:#fff5fb;col
       <input id="rm-i" type="text" placeholder="https://drive.google.com/... o images/foto.jpg">
       <p class="hint">Drive: obre foto &rarr; Compartir &rarr; Qualsevol amb l'enllas &rarr; Copiar URL</p>
     </div>
-    <div class="fg"><label>Dorsal (opcional)</label><input id="rm-num" type="text" placeholder="7"></div>
+    <div class="g2">
+      <div class="fg"><label>Dorsal (opcional)</label><input id="rm-num" type="text" placeholder="7"></div>
+      <div class="fg"><label>Temporada (cadets)</label><input id="rm-tp" type="text" inputmode="numeric" placeholder="2027"></div>
+    </div>
     <div class="fg"><label>Notes (opcional)</label><textarea id="rm-no"></textarea></div>
     <div class="mf">
       <button class="btn bs" onclick="cM('mo-rider')">Cancellar</button>
@@ -1106,13 +1111,20 @@ function loadRiders(){
   ['cadet','infantil','base'].forEach(function(c){document.getElementById('rg-'+c).innerHTML='<div class="ld"><div class="spin"></div></div>';});
   api('getAll','corredors').then(function(d){
     RIDERS=d||[];
+    // Temporades dels cadets (la més nova primer)
+    var sel=document.getElementById('rd-tp'),cur=sel.value;
+    var tps=RIDERS.filter(function(r){return r.cat==='cadet';}).map(function(r){return String(r.temporada||'').trim();}).filter(function(t,i,a){return t&&a.indexOf(t)===i;}).sort().reverse();
+    var hasNo=RIDERS.some(function(r){return r.cat==='cadet'&&!String(r.temporada||'').trim();});
+    sel.innerHTML=tps.map(function(t){return '<option value="'+ecEsc(t)+'">'+ecEsc(t)+'</option>';}).join('')+(hasNo?'<option value="__none">Sense temporada</option>':'')+'<option value="__all">Totes</option>';
+    sel.value=cur&&Array.prototype.some.call(sel.options,function(o){return o.value===cur;})?cur:(sel.options[0]?sel.options[0].value:'__all');
     var imp=document.getElementById('rd-imp');if(imp)imp.style.display=RIDERS.some(function(r){return r.cat==='cadet';})?'none':'';
     ['cadet','infantil','base'].forEach(function(cat){
-      var f=(d||[]).filter(function(r){return r.cat===cat;}).sort(function(a,b){return(parseInt(a.num,10)||999)-(parseInt(b.num,10)||999);});
+      var tp=document.getElementById('rd-tp').value;
+      var f=(d||[]).filter(function(r){return r.cat===cat&&(cat!=='cadet'||tp==='__all'||(tp==='__none'?!String(r.temporada||'').trim():String(r.temporada||'').trim()===tp));}).sort(function(a,b){return(parseInt(a.num,10)||999)-(parseInt(b.num,10)||999);});
       var c=document.getElementById('rg-'+cat);
       c.innerHTML=f.map(function(r){
         var img=r.img?dv(r.img):'';
-        return '<div class="rc">'+(img?'<img src="'+img+'" alt="'+r.name+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">':'')+'<div class="rcph" style="'+(img?'display:none':'')+'">&#x1F6B4;</div><div class="rci"><div class="rcn">'+ecEsc(r.name)+'</div><div class="rcc">'+(r.num?'#'+ecEsc(r.num)+' &middot; ':'')+r.cat+'</div></div><div class="rca"><button class="rcb" onclick="editRid(\''+r.id+'\')">&#x270F;&#xFE0F;</button><button class="rcb" onclick="delR(\''+r.id+'\')">&#x1F5D1;</button></div></div>';
+        return '<div class="rc">'+(img?'<img src="'+img+'" alt="'+r.name+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">':'')+'<div class="rcph" style="'+(img?'display:none':'')+'">&#x1F6B4;</div><div class="rci"><div class="rcn">'+ecEsc(r.name)+'</div><div class="rcc">'+(r.num?'#'+ecEsc(r.num)+' &middot; ':'')+r.cat+(r.temporada?' &middot; '+ecEsc(r.temporada):'')+'</div></div><div class="rca"><button class="rcb" onclick="editRid(\''+r.id+'\')">&#x270F;&#xFE0F;</button><button class="rcb" onclick="delR(\''+r.id+'\')">&#x1F5D1;</button></div></div>';
       }).join('')+'<div class="ac" onclick="openRM(\''+cat+'\')"><div class="ai">+</div><span>Afegir</span></div>';
     });
   });
@@ -1135,14 +1147,31 @@ function importEquip(){
   .catch(function(e){console.error(e);toast('Error: '+(e.message||''),false);});
 }
 function dv(u){if(u.includes('drive.google.com/file/d/')){var m=u.match(/\/d\/([a-zA-Z0-9_-]+)/);if(m)return'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w400';}return u;}
-function openRM(cat){cat=cat||'cadet';document.getElementById('rm-id').value='';document.getElementById('rm-n').value='';document.getElementById('rm-c').value=cat;document.getElementById('rm-i').value='';document.getElementById('rm-num').value='';document.getElementById('rm-no').value='';document.getElementById('rm-t').textContent='Nou corredor';oM('mo-rider');}
-function editR(r){document.getElementById('rm-id').value=r.id;document.getElementById('rm-n').value=r.name;document.getElementById('rm-c').value=r.cat;document.getElementById('rm-i').value=r.img||'';document.getElementById('rm-num').value=r.num||'';document.getElementById('rm-no').value=r.notes||'';document.getElementById('rm-t').textContent='Editar corredor';oM('mo-rider');}
+function openRM(cat){cat=cat||'cadet';document.getElementById('rm-id').value='';document.getElementById('rm-n').value='';document.getElementById('rm-c').value=cat;document.getElementById('rm-i').value='';document.getElementById('rm-num').value='';document.getElementById('rm-no').value='';var tp=document.getElementById('rd-tp').value;document.getElementById('rm-tp').value=/^__/.test(tp)?String(new Date().getFullYear()):tp;document.getElementById('rm-t').textContent='Nou corredor';oM('mo-rider');}
+function editR(r){document.getElementById('rm-id').value=r.id;document.getElementById('rm-n').value=r.name;document.getElementById('rm-c').value=r.cat;document.getElementById('rm-i').value=r.img||'';document.getElementById('rm-num').value=r.num||'';document.getElementById('rm-no').value=r.notes||'';document.getElementById('rm-tp').value=r.temporada||'';document.getElementById('rm-t').textContent='Editar corredor';oM('mo-rider');}
 function saveRider(){
   var n=document.getElementById('rm-n').value.trim();if(!n){toast('Introdueix el nom',false);return;}
   var id=document.getElementById('rm-id').value;
   var b={name:n,cat:document.getElementById('rm-c').value,img:document.getElementById('rm-i').value.trim(),num:document.getElementById('rm-num').value.trim(),notes:document.getElementById('rm-no').value.trim()};
+  var tpv=document.getElementById('rm-tp').value.trim();if(tpv||id)b.temporada=tpv||null;
   var p=id?api('update','corredors',Object.assign({},b,{id:id}),id):api('insert','corredors',b);
-  p.then(function(){cM('mo-rider');toast(id?'Actualitzat!':'Afegit!');loadRiders();loadDash();}).catch(function(){toast('Error',false);});
+  p.then(function(){cM('mo-rider');toast(id?'Actualitzat!':'Afegit!');loadRiders();loadDash();}).catch(function(e){console.error(e);toast(String(e&&e.message).indexOf('temporada')>-1?'Falta executar supabase-temporades.sql':'Error',false);});
+}
+// Copia la plantilla de cadets de la temporada triada a una temporada nova
+function novaTemporada(){
+  var sel=document.getElementById('rd-tp'),from=sel.value;
+  var base=RIDERS.filter(function(r){return r.cat==='cadet'&&(from==='__all'||(from==='__none'?!String(r.temporada||'').trim():String(r.temporada||'').trim()===from));});
+  var max=RIDERS.map(function(r){return parseInt(r.temporada,10)||0;}).reduce(function(a,b){return Math.max(a,b);},new Date().getFullYear()-1);
+  var nova=prompt('Nova temporada (any):',String(max+1));if(!nova)return;nova=nova.trim();
+  if(RIDERS.some(function(r){return r.cat==='cadet'&&String(r.temporada||'').trim()===nova;})){toast('La temporada '+nova+' ja existeix',false);sel.value=nova;loadRiders();return;}
+  var copiar=base.length&&confirm('Copiar els '+base.length+' corredors de la temporada actual a la '+nova+'? Després podràs treure els que marxen i afegir els nous.\n\n(Cancel·la per començar la temporada buida.)');
+  var rows=(copiar?base:[]).map(function(r){return{name:r.name,cat:'cadet',img:r.img,num:r.num,notes:r.notes,temporada:nova};});
+  var p=rows.length?ECDB.client.from('corredors').insert(rows).then(function(x){if(x.error)throw x.error;}):Promise.resolve();
+  p.then(function(){
+    if(!rows.length){var o=document.createElement('option');o.value=nova;o.textContent=nova;sel.insertBefore(o,sel.firstChild);}
+    sel.value=nova;toast('Temporada '+nova+' creada');loadRiders();
+    if(!rows.length)openRM('cadet');
+  }).catch(function(e){console.error(e);toast(String(e&&e.message).indexOf('temporada')>-1?'Falta executar supabase-temporades.sql':'Error',false);});
 }
 function delR(id){if(!confirm('Eliminar corredor?'))return;api('delete','corredors',null,id).then(function(){toast('Eliminat');loadRiders();loadDash();});}
 
