@@ -9,12 +9,14 @@ process.env.REDSYS_SECRET_KEY = "sq7HjrUOBfKmC576ILgskD5srU870gJ7"; // clau púb
 process.env.REDSYS_ENV = "test";
 
 const P1 = "11111111-1111-1111-1111-111111111111";
-let DB;
+let DB; const MAILS = [];
 function reset() {
   DB = { productes: [{ id: P1, nom: "Maillot", preu: 45, talles: "S, M, L", actiu: true, esgotat: false }], comandes: [], socis: [],
-    config: [{ key: "soci_quota", value: "50" }, { key: "soci_temporada", value: "2027" }] };
+    config: [{ key: "soci_quota", value: "50" }, { key: "soci_temporada", value: "2027" }],
+    corredors: [], perfils: [], perfil_codis: [], perfil_sessions: [] };
 }
 globalThis.fetch = async (url, opt = {}) => {
+  if (url.includes("api.resend.com")) { MAILS.push(JSON.parse(opt.body)); return new Response("{}", { status: 200 }); }
   const u = new URL(url), table = u.pathname.split("/").pop();
   const q = Object.fromEntries(u.searchParams);
   const match = (r) => Object.entries(q).every(([k, v]) => ["select", "order", "limit"].includes(k) || (v.startsWith("eq.") ? String(r[k]) === decodeURIComponent(v.slice(3)) : v.startsWith("neq.") ? String(r[k]) !== decodeURIComponent(v.slice(4)) : v === "not.is.null" ? r[k] != null : v.startsWith("in.(") ? v.slice(4, -1).split(",").includes(r[k]) : true));
@@ -24,7 +26,15 @@ globalThis.fetch = async (url, opt = {}) => {
     if (q.order) { const [f, dir] = q.order.split("."); out.sort((a, b) => (dir === "desc" ? -1 : 1) * ((a[f] ?? 0) - (b[f] ?? 0))); }
     if (q.limit) out = out.slice(0, +q.limit);
   }
-  if (opt.method === "POST") { DB[table].push({ id: "c" + DB[table].length, ...JSON.parse(opt.body) }); }
+  if (opt.method === "POST") {
+    if (url.includes("api.resend.com")) { MAILS.push(JSON.parse(opt.body)); return new Response("{}", { status: 200 }); }
+    if (url.includes("/storage/v1/object/sign/")) return new Response(JSON.stringify({ signedURL: "/object/sign/privat/x?token=t" }), { status: 200 });
+    const row = JSON.parse(opt.body), pk = { perfils: "dni", perfil_codis: "dni", perfil_sessions: "token_hash" }[table];
+    DB[table] = DB[table] || [];
+    const ex = pk && String(opt.headers.Prefer || "").includes("merge-duplicates") && DB[table].find((r) => r[pk] === row[pk]);
+    if (ex) Object.assign(ex, row); else DB[table].push({ id: "c" + DB[table].length, ...row });
+  }
+  if (opt.method === "DELETE") { DB[table] = DB[table].filter((r) => !match(r)); }
   if (opt.method === "PATCH") { out = DB[table].filter(match); out.forEach((r) => Object.assign(r, JSON.parse(opt.body))); }
   return new Response(out ? JSON.stringify(out) : "", { status: 200 });
 };
@@ -145,4 +155,43 @@ test("correu del carnet amb Resend: missatge amb l'enllaç", async () => {
   assert.match(b.subject, /Nº 007/);
   assert.match(b.html, /https:\/\/web\.test\/carnet\.html\?c=ABCDEFGHIJKLMNOPQRSTUVWX/);
   delete process.env.RESEND_API_KEY; delete process.env.MAIL_FROM;
+});
+
+const { default: perfil } = await import("../api/perfil.js");
+const call = async (body, token) => { const r = fakeRes(); const q = req(body); if (token) q.headers.authorization = "Bearer " + token; await perfil(q, r); return r; };
+
+test("perfil: crear contrasenya amb codi per correu, entrar i veure fitxa i carnet", async () => {
+  reset(); MAILS.length = 0; process.env.RESEND_API_KEY = "re_x";
+  DB.corredors.push({ id: "k1", name: "Marc Garcia", cat: "cadet", dni: "12345678Z", email: "familia@x.cat", temporada: "2027", llicencia_img: "llicencies/a.jpg", soci_id: "s1" });
+  DB.socis.push({ id: "s1", nom: "Marc", cognoms: "Garcia", num_soci: 3, temporada: "2027", estat: "Actiu", codi: "CODICODICODICODICODI", dni: "12345678Z" });
+  let r = await call({ accio: "entrar", dni: "12345678-z", contrasenya: "x" });
+  assert.equal(r.code, 401); assert.equal(r.body.sensePass, true);
+  r = await call({ accio: "codi", dni: "12345678z" });
+  assert.equal(r.code, 200); assert.match(r.body.a, /@x\.cat$/);
+  const code = MAILS[0].subject.match(/(\d{6})/)[1];
+  assert.deepEqual(MAILS[0].to, ["familia@x.cat"]);
+  r = await call({ accio: "contrasenya", dni: "12345678Z", codi: "000000" === code ? "111111" : "000000", contrasenya: "secret1" });
+  assert.equal(r.code, 401);
+  r = await call({ accio: "contrasenya", dni: "12345678Z", codi: code, contrasenya: "secret1" });
+  assert.ok(r.body.token);
+  r = await call({ accio: "entrar", dni: "12345678 Z", contrasenya: "dolenta" });
+  assert.equal(r.code, 401);
+  r = await call({ accio: "entrar", dni: "12345678Z", contrasenya: "secret1" });
+  const tok = r.body.token; assert.ok(tok);
+  r = await call({ accio: "jo" }, tok);
+  assert.equal(r.body.corredors[0].nom, "Marc Garcia");
+  assert.match(r.body.corredors[0].llicencia, /sign\/privat/);
+  assert.equal(r.body.socis[0].codi, "CODICODICODICODICODI");
+  assert.ok(!JSON.stringify(r.body).includes("familia@x.cat"));
+  await call({ accio: "sortir" }, tok);
+  r = await call({ accio: "jo" }, tok); assert.equal(r.code, 401);
+  delete process.env.RESEND_API_KEY;
+});
+
+test("perfil: un DNI d'un altre no veu res i la sessió falsa no entra", async () => {
+  reset();
+  const r = await call({ accio: "jo" }, "x".repeat(40));
+  assert.equal(r.code, 401);
+  const r2 = await call({ accio: "admin-contrasenya", dni: "12345678Z", contrasenya: "abcdef" }, "fals");
+  assert.equal(r2.code, 401);
 });

@@ -580,6 +580,22 @@ a.btn{text-decoration:none}a.btn.bp{color:#fff!important}
       <div class="fg"><label>Temporada (cadets)</label><input id="rm-tp" type="text" inputmode="numeric" placeholder="2027"></div>
     </div>
     <div class="fg"><label>Notes (opcional)</label><textarea id="rm-no"></textarea></div>
+    <div style="border-top:1px solid rgba(252,68,157,.15);margin:1rem 0 .8rem;padding-top:1rem">
+      <div style="font-weight:800;font-size:.8rem;margin-bottom:.6rem">&#x1F512; El meu perfil (àrea privada)</div>
+      <div class="g2">
+        <div class="fg"><label>DNI / Núm. llicència</label><input id="rm-dni" type="text" placeholder="12345678Z" autocomplete="off"></div>
+        <div class="fg"><label>Correu de la família</label><input id="rm-em" type="email" placeholder="familia@gmail.com"></div>
+      </div>
+      <p class="hint" style="margin-top:-.3rem">Amb el DNI entren a «El meu perfil». El codi per crear la contrasenya s'envia a aquest correu.</p>
+      <div class="fg"><label>Foto de la llicència (privada)</label>
+        <input type="hidden" id="rm-lic"><div id="rm-lic-v" style="font-size:.75rem;color:#6b3a55;margin:.3rem 0"></div>
+        <label class="upl">&#x1F4CE; Pujar la llicència<input type="file" accept="image/*,application/pdf" onchange="upLlicencia(this)"></label></div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
+        <button class="btn bs sm" type="button" id="rm-soci-b" onclick="carnetCorredor()">&#x1FAAA; Crear carnet de soci</button>
+        <button class="btn bs sm" type="button" onclick="passCorredor()">&#x1F511; Posar contrasenya</button>
+      </div>
+      <input type="hidden" id="rm-soci">
+    </div>
     <div class="mf">
       <button class="btn bs" onclick="cM('mo-rider')">Cancellar</button>
       <button class="btn bp" onclick="saveRider()">Guardar</button>
@@ -1273,15 +1289,54 @@ function importEquip(){
   .catch(function(e){console.error(e);toast('Error: '+(e.message||''),false);});
 }
 function dv(u){if(u.includes('drive.google.com/file/d/')){var m=u.match(/\/d\/([a-zA-Z0-9_-]+)/);if(m)return'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w400';}return u;}
-function openRM(cat){cat=cat||'cadet';document.getElementById('rm-id').value='';document.getElementById('rm-n').value='';document.getElementById('rm-c').value=cat;document.getElementById('rm-i').value='';document.getElementById('rm-num').value='';document.getElementById('rm-no').value='';var tp=document.getElementById('rd-tp').value;document.getElementById('rm-tp').value=/^__/.test(tp)?String(new Date().getFullYear()):tp;document.getElementById('rm-t').textContent='Nou corredor';oM('mo-rider');}
-function editR(r){document.getElementById('rm-id').value=r.id;document.getElementById('rm-n').value=r.name;document.getElementById('rm-c').value=r.cat;document.getElementById('rm-i').value=r.img||'';document.getElementById('rm-num').value=r.num||'';document.getElementById('rm-no').value=r.notes||'';document.getElementById('rm-tp').value=r.temporada||'';document.getElementById('rm-t').textContent='Editar corredor';oM('mo-rider');}
+function openRM(cat){cat=cat||'cadet';document.getElementById('rm-id').value='';document.getElementById('rm-n').value='';document.getElementById('rm-c').value=cat;document.getElementById('rm-i').value='';document.getElementById('rm-num').value='';document.getElementById('rm-no').value='';rmPriv({});var tp=document.getElementById('rd-tp').value;document.getElementById('rm-tp').value=/^__/.test(tp)?String(new Date().getFullYear()):tp;document.getElementById('rm-t').textContent='Nou corredor';oM('mo-rider');}
+function editR(r){document.getElementById('rm-id').value=r.id;document.getElementById('rm-n').value=r.name;document.getElementById('rm-c').value=r.cat;document.getElementById('rm-i').value=r.img||'';document.getElementById('rm-num').value=r.num||'';document.getElementById('rm-no').value=r.notes||'';document.getElementById('rm-tp').value=r.temporada||'';rmPriv(r);document.getElementById('rm-t').textContent='Editar corredor';oM('mo-rider');}
+// ---------- Àrea privada del corredor ----------
+function normDni(v){return String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');}
+function rmPriv(r){
+  document.getElementById('rm-dni').value=r.dni||'';document.getElementById('rm-em').value=r.email||'';
+  document.getElementById('rm-lic').value=r.llicencia_img||'';document.getElementById('rm-soci').value=r.soci_id||'';
+  var v=document.getElementById('rm-lic-v');v.innerHTML=r.llicencia_img?'&#x2714; Llicència pujada <a href="#" onclick="veureLlicencia();return false">(veure)</a>':'Encara no s\'ha pujat cap llicència';
+  var b=document.getElementById('rm-soci-b');b.innerHTML=r.soci_id?'&#x2714; Té carnet de soci':'&#x1FAAA; Crear carnet de soci';b.disabled=!!r.soci_id;
+}
+function upLlicencia(input){
+  var f=input.files[0];if(!f)return;var dni=normDni(document.getElementById('rm-dni').value)||'sense-dni';
+  var path='llicencies/'+dni+'-'+Date.now()+'.'+((f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''));
+  toast('Pujant la llicència...');
+  ECDB.client.storage.from('privat').upload(path,f).then(function(r){
+    if(r.error)throw r.error;document.getElementById('rm-lic').value=path;
+    document.getElementById('rm-lic-v').innerHTML='&#x2714; Llicència pujada <a href="#" onclick="veureLlicencia();return false">(veure)</a> &middot; prem Guardar';toast('Llicència pujada');
+  }).catch(function(e){console.error(e);toast(/bucket/i.test(String(e.message))?'Falta executar supabase-perfil.sql':'Error pujant',false);}).then(function(){input.value='';});
+}
+function veureLlicencia(){var p=document.getElementById('rm-lic').value;if(!p)return;ECDB.client.storage.from('privat').createSignedUrl(p,300).then(function(r){if(r.data&&r.data.signedUrl)window.open(r.data.signedUrl);else toast('No es pot obrir',false);});}
+// Crea un carnet de soci per al corredor (actiu, sense quota) i el vincula a la seva fitxa
+function carnetCorredor(){
+  var id=document.getElementById('rm-id').value;if(!id){toast('Primer guarda el corredor',false);return;}
+  var r=RIDERS.filter(function(x){return x.id===id;})[0],nm=document.getElementById('rm-n').value.trim().split(' ');
+  var tp=String(SOCFG.soci_temporada||document.getElementById('rm-tp').value||new Date().getFullYear());
+  var row={nom:nm.shift(),cognoms:nm.join(' '),email:document.getElementById('rm-em').value.trim().toLowerCase()||'-',dni:normDni(document.getElementById('rm-dni').value)||null,temporada:tp,quota:0,pagament:"Corredor de l'escola",estat:'Sol·licitud'};
+  ECDB.client.from('socis').insert(row).select('id').then(function(x){
+    if(x.error)throw x.error;var sid=x.data[0].id;document.getElementById('rm-soci').value=sid;
+    return ECDB.getAll('socis').then(function(d){SOCIS=d;return activarSoci(sid,{pagament:"Corredor de l'escola"});})
+      .then(function(){return ECDB.update('corredors',id,{soci_id:sid});})
+      .then(function(){rmPriv(Object.assign({},r,{soci_id:sid,dni:row.dni,email:row.email}));toast('Carnet de soci creat i vinculat');});
+  }).catch(function(e){console.error(e);toast('Error: '+(e.message||''),false);});
+}
+function passCorredor(){
+  var dni=normDni(document.getElementById('rm-dni').value);if(!dni){toast('Escriu primer el DNI',false);return;}
+  var p=prompt('Contrasenya per a '+dni+' (mínim 6 caràcters). Dona-la a la família perquè entri a «El meu perfil»:');if(!p)return;
+  ECDB.client.auth.getSession().then(function(r){return fetch('/api/perfil',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(r.data.session&&r.data.session.access_token)},body:JSON.stringify({accio:'admin-contrasenya',dni:dni,contrasenya:p})});})
+    .then(function(r){return r.json();}).then(function(j){if(j.ok)toast('Contrasenya guardada per a '+dni);else toast(j.error||'Error',false);}).catch(function(){toast('Error',false);});
+}
 function saveRider(){
   var n=document.getElementById('rm-n').value.trim();if(!n){toast('Introdueix el nom',false);return;}
   var id=document.getElementById('rm-id').value;
   var b={name:n,cat:document.getElementById('rm-c').value,img:document.getElementById('rm-i').value.trim(),num:document.getElementById('rm-num').value.trim(),notes:document.getElementById('rm-no').value.trim()};
   var tpv=document.getElementById('rm-tp').value.trim();if(tpv||id)b.temporada=tpv||null;
+  var dni=normDni(document.getElementById('rm-dni').value),em=document.getElementById('rm-em').value.trim().toLowerCase(),lic=document.getElementById('rm-lic').value,so=document.getElementById('rm-soci').value;
+  if(dni||em||lic||so||id){b.dni=dni||null;b.email=em||null;b.llicencia_img=lic||null;b.soci_id=so||null;}
   var p=id?api('update','corredors',Object.assign({},b,{id:id}),id):api('insert','corredors',b);
-  p.then(function(){cM('mo-rider');toast(id?'Actualitzat!':'Afegit!');loadRiders();loadDash();}).catch(function(e){console.error(e);toast(String(e&&e.message).indexOf('temporada')>-1?'Falta executar supabase-temporades.sql':'Error',false);});
+  p.then(function(){cM('mo-rider');toast(id?'Actualitzat!':'Afegit!');loadRiders();loadDash();}).catch(function(e){console.error(e);var m=String(e&&e.message);toast(m.indexOf('temporada')>-1?'Falta executar supabase-temporades.sql':/dni|llicencia|soci_id|email/.test(m)?'Falta executar supabase-perfil.sql':'Error',false);});
 }
 // Copia la plantilla de cadets de la temporada triada a una temporada nova
 function novaTemporada(){

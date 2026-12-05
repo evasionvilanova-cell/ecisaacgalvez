@@ -71,3 +71,11 @@ Si el pagament online no està configurat, la botiga continua funcionant com aba
 1. A Resend (el mateix compte d'Evasion Print serveix) crea una **API key**.
 2. Vercel → Settings → Environment Variables: `RESEND_API_KEY` = la clau, `MAIL_FROM` = remitent d'un **domini verificat a Resend**, p. ex. `Escola de Ciclisme Isaac Gálvez <socis@evasionprint.com>`, i opcionalment `MAIL_REPLY_TO` = `ecisaacgalvez@gmail.com` (on arriben les respostes). També cal `SUPABASE_URL` i `SUPABASE_SERVICE_ROLE_KEY`.
 3. Redeploy. Quan actives un soci a l'admin, o quan paga amb Redsys, li arriba el carnet per correu. El botó **Enviar** el torna a enviar.
+
+## El meu perfil (àrea privada de corredors i socis)
+- `perfil.html`: s'entra amb el **DNI / número de llicència + contrasenya**. La primera vegada (o si s'oblida) es crea amb un **codi de 6 xifres** que s'envia al correu que el club té a la fitxa (Resend).
+- Mostra la fitxa del corredor (foto, categoria, dorsal, temporades), la **foto de la llicència** (privada, amb enllaç temporal de 10 min) i el **carnet de soci**.
+- Admin → Corredors → editar: DNI, correu de la família, pujar la llicència, **Crear carnet de soci** (actiu, sense quota) i **Posar contrasenya**.
+- Els socis entren amb el DNI que van posar en fer-se socis.
+- Supabase: executa `supabase-perfil.sql`. Vercel: cal `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` i, per als codis, `RESEND_API_KEY` + `MAIL_FROM`.
+- Seguretat: contrasenyes amb scrypt, bloqueig de 15 min després de 8 intents fallits, codis que caduquen en 15 min (màx. 5 intents), sessions de 60 dies que es poden tancar.

@@ -68,7 +68,7 @@ function show(s){
     +'<div class="nm"><small>Soci/a</small><div>'+ecEsc(s.nom)+' '+ecEsc(s.cognoms||'')+'</div><span>Nº '+(s.num_soci?pad(s.num_soci):'—')+'</span><span>'+ecEsc(s.temporada)+'</span></div>'
     +'<div class="qr">'+qrSvg(cardUrl())+'</div></div>'+st
     +(actiu?'<div class="acts"><button class="pri" onclick="descarregar()">&#x2B07; Desar com a imatge</button><button onclick="copiar(this)">&#x1F517; Copiar enllaç</button><button onclick="window.print()">&#x1F5A8; Imprimir</button></div>'
-      +'<p class="tip">Desa aquesta pàgina a la pantalla d\'inici del mòbil (al navegador: <b>Compartir → Afegir a la pantalla d\'inici</b>) i tindràs el carnet sempre a mà. El codi QR permet comprovar que el carnet és vàlid.</p>':'');
+      +'<p class="tip">També el tens sempre a <a href="perfil.html" style="color:#ff7ec3;font-weight:800">El meu perfil</a> (amb el teu DNI). Desa aquesta pàgina a la pantalla d\'inici del mòbil (al navegador: <b>Compartir → Afegir a la pantalla d\'inici</b>) i tindràs el carnet sempre a mà. El codi QR permet comprovar que el carnet és vàlid.</p>':'');
 }
 function msg(icon,title,text){document.getElementById('app').innerHTML='<div class="msg"><div style="font-size:3rem">'+icon+'</div><h1>'+title+'</h1><p>'+text+'</p></div>';}
 function carregar(tries){

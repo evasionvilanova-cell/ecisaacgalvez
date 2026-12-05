@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>El meu perfil · Ecisaacgalvez</title>
+  <meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;900&family=Raleway:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Montserrat',sans-serif;background:#fff;color:#1a0a12;overflow-x:hidden}
+:root{--pk:#fc449d;--pkl:#ff7ec3;--pkd:#c4207a;--off:#fff5fb;--gr:#6b3a55;--dk:#1a0a12;--dk3:#3a0a25}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2.5rem;background:linear-gradient(135deg,var(--dk),var(--dk3));box-shadow:0 2px 30px rgba(252,68,157,.2)}
+.nl{font-family:'Raleway',sans-serif;font-weight:900;font-size:1.1rem;color:#fff;text-decoration:none}
+.nl em{color:var(--pkl);font-style:normal}
+.nav-links{display:flex;gap:1.8rem;list-style:none;align-items:center}
+.nav-links a{color:rgba(255,255,255,.8);text-decoration:none;font-size:.8rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--pkl)}
+.btn-nav{background:linear-gradient(135deg,var(--pk),var(--pkd));color:#fff!important;padding:.45rem 1.2rem!important;border-radius:50px;box-shadow:0 4px 15px rgba(252,68,157,.4)}
+.hero-car{min-height:55vh;background:linear-gradient(135deg,var(--dk) 0%,var(--dk3) 60%,#5a1040 100%);display:flex;align-items:flex-end;padding:120px 2.5rem 4rem;position:relative;overflow:hidden}
+.hero-car::before{content:'';position:absolute;top:-40%;right:-10%;width:60vw;height:60vw;background:radial-gradient(circle,rgba(252,68,157,.2) 0%,transparent 65%);border-radius:50%}
+.hero-content{position:relative;z-index:2;max-width:700px}
+.htag{display:inline-flex;align-items:center;gap:.5rem;background:rgba(252,68,157,.15);border:1px solid rgba(252,68,157,.4);color:var(--pkl);font-size:.72rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:.32rem .9rem;border-radius:50px;margin-bottom:1.2rem}
+h1{font-family:'Raleway',sans-serif;font-size:clamp(2.5rem,6vw,5rem);font-weight:900;color:#fff;line-height:1}
+h1 em{font-style:normal;background:linear-gradient(135deg,var(--pk),var(--pkl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block}
+.hero-sub{margin-top:1.2rem;font-size:1rem;font-weight:300;color:rgba(255,255,255,.65);line-height:1.7;max-width:500px}
+section{padding:5rem 2.5rem}
+.stag{font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--pk);margin-bottom:.6rem}
+h2{font-family:'Raleway',sans-serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:900;line-height:1.05}
+/* RACES GRID */
+.races-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:2rem;margin-top:2.5rem}
+.race-card{background:#fff;border-radius:20px;overflow:hidden;border:1px solid rgba(252,68,157,.1);box-shadow:0 4px 20px rgba(0,0,0,.06);transition:all .3s}
+.race-card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(252,68,157,.2);border-color:rgba(252,68,157,.3)}
+.race-img-w{position:relative;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(135deg,var(--pk),var(--pkd))}
+.race-img-w img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.race-card:hover .race-img-w img{transform:scale(1.04)}
+.race-img-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;color:rgba(255,255,255,.6)}
+.race-edition{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:20px;padding:3px 10px;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.race-body{padding:1.5rem}
+.race-date{font-size:.72rem;font-weight:700;color:var(--pk);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.4rem}
+.race-name{font-family:'Raleway',sans-serif;font-size:1.4rem;font-weight:900;line-height:1.2}
+.race-desc{margin-top:.5rem;font-size:.85rem;color:var(--gr);line-height:1.65}
+.race-actions{margin-top:1.2rem;display:flex;gap:.75rem}
+.btn-info{display:inline-flex;align-items:center;gap:.35rem;background:linear-gradient(135deg,var(--pk),var(--pkd));color:#fff;text-decoration:none;border-radius:8px;padding:.55rem 1.1rem;font-family:'Montserrat',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 4px 12px rgba(252,68,157,.25);transition:all .2s}
+.btn-info:hover{box-shadow:0 6px 18px rgba(252,68,157,.45);transform:translateY(-1px)}
+.ld{display:flex;align-items:center;justify-content:center;padding:3rem;color:var(--gr);font-size:.82rem;gap:.5rem}
+.spin{width:16px;height:16px;border:2px solid rgba(252,68,157,.2);border-top-color:var(--pk);border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:3rem;color:var(--gr)}
+/* CTA */
+#cta{background:linear-gradient(135deg,var(--pk),var(--pkd));padding:5rem 2.5rem;text-align:center;position:relative;overflow:hidden}
+#cta::before{content:'';position:absolute;top:-50%;left:-10%;width:50vw;height:50vw;background:rgba(255,255,255,.08);border-radius:50%}
+#cta h2{color:#fff;font-family:'Raleway',sans-serif;font-size:2.5rem;font-weight:900;position:relative;z-index:2}
+#cta p{color:rgba(255,255,255,.8);font-size:1rem;max-width:500px;margin:1rem auto 2rem;line-height:1.7;position:relative;z-index:2}
+.btn-white{display:inline-block;background:#fff;color:var(--pk);text-decoration:none;font-family:'Montserrat',sans-serif;font-weight:700;font-size:.88rem;letter-spacing:.1em;text-transform:uppercase;padding:.9rem 2.2rem;border-radius:50px;box-shadow:0 8px 25px rgba(0,0,0,.15);transition:all .25s;position:relative;z-index:2}
+.btn-white:hover{box-shadow:0 12px 35px rgba(0,0,0,.25);transform:translateY(-2px)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+footer{background:#050505;border-top:3px solid;border-image:linear-gradient(90deg,var(--pk),var(--pkl),var(--pk)) 1;padding:2.5rem;display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center}
+.footer-copy{font-size:.78rem;color:rgba(255,255,255,.2)}
+@media(max-width:900px){.races-grid{grid-template-columns:1fr}.nav-links{display:none}nav{padding:.9rem 1.2rem}section{padding:3.5rem 1.2rem}}
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ecdb.js"></script>
+  <script src="js/web.js"></script>
+  <script src="js/temes.js"></script>
+<style>
+.hero-car h1 em{font-style:normal}
+.pf-wrap{max-width:640px;margin:0 auto}
+.pf-card{background:#fff;border-radius:22px;padding:1.8rem;box-shadow:0 10px 34px rgba(252,68,157,.12);margin-bottom:1.2rem}
+.pf-auth h2{font-family:'Raleway',sans-serif;font-weight:900;font-size:1.5rem;margin-bottom:.5rem}
+.pf-p{color:var(--gr);font-size:.9rem;line-height:1.6;margin-bottom:1.2rem}
+.pf-f{margin-bottom:1rem}.pf-f label{display:block;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gr);margin-bottom:.4rem}
+.pf-f input{width:100%;border:1.5px solid rgba(252,68,157,.25);border-radius:12px;padding:.85rem 1rem;font-family:inherit;font-size:1rem;outline:none}
+.pf-f input:focus{border-color:var(--pk)}
+.pf-code{letter-spacing:.5em;font-size:1.4rem!important;text-align:center;font-weight:800}
+.pf-btn{display:inline-block;width:100%;border:0;cursor:pointer;background:linear-gradient(135deg,var(--pk),var(--pkd));color:#fff;font-family:inherit;font-weight:800;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;padding:1rem;border-radius:50px;box-shadow:0 10px 26px rgba(252,68,157,.35)}
+.pf-btn.sm{width:auto;padding:.7rem 1.2rem;font-size:.72rem;margin-top:.8rem}
+.pf-btn:disabled{opacity:.6}
+.pf-err{color:#dc2626;font-size:.85rem;font-weight:600;min-height:1em;margin-bottom:.8rem}
+.pf-alt{text-align:center;font-size:.85rem;color:var(--gr);margin-top:1.2rem;line-height:1.7}.pf-alt a{color:var(--pk);font-weight:800}
+.pf-h{font-family:'Raleway',sans-serif;font-weight:900;font-size:1.15rem;margin:1.6rem 0 .8rem}
+.pf-rider{display:flex;gap:1.3rem;align-items:flex-start}
+.pf-photo{width:120px;height:150px;border-radius:16px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#1a0a12,#5a1040);display:flex;align-items:center;justify-content:center;font-size:2.5rem}
+.pf-photo img{width:100%;height:100%;object-fit:cover}
+.pf-name{font-family:'Raleway',sans-serif;font-weight:900;font-size:1.4rem;line-height:1.15}
+.pf-tags{display:flex;gap:.35rem;flex-wrap:wrap;margin:.5rem 0}.pf-tags span{background:rgba(252,68,157,.1);color:var(--pkd);font-size:.7rem;font-weight:800;padding:.25rem .7rem;border-radius:20px}
+.pf-dni{font-size:.78rem;color:var(--gr)}
+.pf-hist{font-size:.75rem;color:var(--gr);margin-top:.8rem}
+.pf-soci{display:flex;align-items:center;gap:1rem;text-decoration:none;color:#fff;background:linear-gradient(135deg,#fc449d,#c4207a 55%,#3a0a25);border-radius:18px;padding:1.1rem 1.3rem;margin-bottom:.8rem;box-shadow:0 14px 34px rgba(196,32,122,.35);transition:transform .2s}
+.pf-soci:hover{transform:translateY(-3px)}
+.pf-soci img{width:52px;height:52px;border-radius:50%;background:#fff;padding:3px}
+.pf-soci div{flex:1}.pf-soci small{display:block;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;opacity:.85}
+.pf-soci b{display:block;font-family:'Raleway',sans-serif;font-size:1.15rem;font-weight:900}.pf-soci span{font-size:.75rem;opacity:.85}
+.pf-soci i{font-style:normal;font-weight:800;font-size:.8rem}
+.pf-out{color:var(--gr);font-size:.85rem}
+.pf-mo{position:fixed;inset:0;z-index:2000;background:rgba(26,10,18,.75);display:none;align-items:center;justify-content:center;padding:1rem}
+.pf-mo.open{display:flex}.pf-mbox{background:#fff;border-radius:18px;padding:1rem;max-width:720px;width:100%;max-height:92vh;overflow:auto;position:relative}
+.pf-mbox>button{position:absolute;top:.5rem;right:.5rem;width:36px;height:36px;border-radius:50%;border:0;background:rgba(26,10,18,.7);color:#fff;cursor:pointer;z-index:2}
+@media(max-width:560px){.pf-rider{flex-direction:column;align-items:center;text-align:center}.pf-tags{justify-content:center}.pf-card{padding:1.3rem}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nl">Eci<em>Isaac</em>Galvez</a>
+  <ul class="nav-links">
+    <li><a href="escola.html">Escola</a></li>
+    <li><a href="competicions.html">Competicions</a></li>
+    <li><a href="carreres.html">Carreres</a></li>
+    <li><a href="equip.html">Equip Cadet</a></li>
+    <li><a href="botiga.html">Botiga</a></li>
+    <li><a href="soci.html">Fes-te soci</a></li>
+    <li><a href="contacte.html">Contacte</a></li>
+    <li><a href="perfil.html" class="active">El meu perfil</a></li>
+    <li><a href="index.html#inscripcio" class="btn-nav">Inscriu-te</a></li>
+    <li><a href="admin.html" style="color:rgba(255,255,255,0.3);font-size:0.7rem">&#x2699;&#xFE0F;</a></li>
+  </ul>
+</nav>
+
+<div class="hero-car" style="min-height:auto;padding-bottom:3rem">
+  <div class="hero-content">
+    <div class="htag">&#x1F512; Àrea privada</div>
+    <h1>El meu<em>perfil</em></h1>
+    <p class="hero-sub" id="pf-sub">Corredors i socis del club: consulta la teva fitxa, la llicència i el carnet de soci.</p>
+  </div>
+</div>
+
+<section style="background:var(--off)">
+  <div class="pf-wrap" id="pf"><div class="ld"><div class="spin"></div></div></div>
+</section>
+
+<footer>
+  <p class="footer-copy">&copy; 2025 Escola de Ciclisme Ecisaacgalvez &middot; Vilanova i la Geltru</p>
+</footer>
+
+<div class="pf-mo" id="pf-mo" onclick="if(event.target===this)this.classList.remove('open')"><div class="pf-mbox"><button onclick="document.getElementById('pf-mo').classList.remove('open')">&#x2715;</button><div id="pf-mo-c"></div></div></div>
+
+<script>
+var TK=localStorage.getItem('ec_perfil')||'',DNI='';
+function api(accio,body,auth){
+  return fetch('/api/perfil',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},auth?{'Authorization':'Bearer '+TK}:{}),body:JSON.stringify(Object.assign({accio:accio},body||{}))})
+    .then(function(r){return r.json().catch(function(){return{error:'Error del servidor'};}).then(function(j){j._st=r.status;return j;});});
+}
+var $=function(id){return document.getElementById(id);};
+function box(html){$('pf').innerHTML=html;}
+function err(id,t){var e=$(id);if(e)e.textContent=t||'';}
+
+// ---------- Entrar ----------
+function login(){
+  box('<div class="pf-card pf-auth"><h2>Entra al teu perfil</h2><p class="pf-p">Fes servir el <b>DNI o número de llicència</b> del corredor (o el teu DNI si ets soci) i la teva contrasenya.</p>'
+    +'<form id="lf" novalidate><div class="pf-f"><label>DNI / Núm. llicència</label><input name="dni" autocomplete="username" autocapitalize="characters" value="'+ecEsc(DNI)+'" placeholder="12345678Z"></div>'
+    +'<div class="pf-f"><label>Contrasenya</label><input name="pw" type="password" autocomplete="current-password"></div>'
+    +'<p class="pf-err" id="le"></p><button class="pf-btn" type="submit">Entrar</button></form>'
+    +'<p class="pf-alt">És el primer cop o has oblidat la contrasenya?<br><a href="#" onclick="pas1();return false">Crea o recupera la contrasenya &rarr;</a></p></div>');
+  $('lf').onsubmit=function(e){
+    e.preventDefault();var f=e.target,b=f.querySelector('button');DNI=f.dni.value.trim();err('le');
+    if(!DNI||!f.pw.value){err('le','Escriu el DNI i la contrasenya.');return;}
+    b.disabled=true;b.textContent='Entrant...';
+    api('entrar',{dni:DNI,contrasenya:f.pw.value}).then(function(j){
+      if(j.token){TK=j.token;localStorage.setItem('ec_perfil',TK);perfil();return;}
+      b.disabled=false;b.textContent='Entrar';
+      if(j.sensePass){err('le','Aquest DNI encara no té contrasenya. Crea-la amb l\'enllaç de sota.');return;}
+      err('le',j.error||'Error');
+    }).catch(function(){b.disabled=false;b.textContent='Entrar';err('le','No s\'ha pogut connectar.');});
+  };
+}
+// ---------- Crear / recuperar contrasenya ----------
+function pas1(){
+  box('<div class="pf-card pf-auth"><h2>Crear o recuperar la contrasenya</h2><p class="pf-p">Escriu el DNI o número de llicència. T\'enviarem un <b>codi de 6 xifres</b> al correu que el club té registrat.</p>'
+    +'<form id="cf" novalidate><div class="pf-f"><label>DNI / Núm. llicència</label><input name="dni" autocapitalize="characters" value="'+ecEsc(DNI)+'" placeholder="12345678Z"></div>'
+    +'<p class="pf-err" id="ce"></p><button class="pf-btn" type="submit">Enviar-me el codi</button></form><p class="pf-alt"><a href="#" onclick="login();return false">&larr; Tornar a entrar</a></p></div>');
+  $('cf').onsubmit=function(e){
+    e.preventDefault();var b=e.target.querySelector('button');DNI=e.target.dni.value.trim();err('ce');
+    if(!DNI){err('ce','Escriu el DNI.');return;}
+    b.disabled=true;b.textContent='Enviant...';
+    api('codi',{dni:DNI}).then(function(j){
+      b.disabled=false;b.textContent='Enviar-me el codi';
+      if(j.error){err('ce',j.error);return;}
+      if(j.senseCorreu){err('ce','El club no té cap correu per a aquest DNI. Demana al club que l\'afegeixi a la teva fitxa.');return;}
+      if(!j.a){err('ce','No trobem aquest DNI. Revisa\'l o contacta amb el club.');return;}
+      pas2(j.a);
+    }).catch(function(){b.disabled=false;b.textContent='Enviar-me el codi';err('ce','No s\'ha pogut connectar.');});
+  };
+}
+function pas2(a){
+  box('<div class="pf-card pf-auth"><h2>Escriu el codi</h2><p class="pf-p">Hem enviat un codi a <b>'+ecEsc(a)+'</b>. Mira també a la carpeta de correu brossa (spam).</p>'
+    +'<form id="nf" novalidate><div class="pf-f"><label>Codi de 6 xifres</label><input name="codi" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="pf-code"></div>'
+    +'<div class="pf-f"><label>Nova contrasenya (mínim 6)</label><input name="pw" type="password" autocomplete="new-password"></div>'
+    +'<div class="pf-f"><label>Repeteix la contrasenya</label><input name="pw2" type="password" autocomplete="new-password"></div>'
+    +'<p class="pf-err" id="ne"></p><button class="pf-btn" type="submit">Guardar i entrar</button></form><p class="pf-alt"><a href="#" onclick="pas1();return false">No t\'ha arribat? Torna a enviar el codi</a></p></div>');
+  $('nf').onsubmit=function(e){
+    e.preventDefault();var f=e.target,b=f.querySelector('button');err('ne');
+    if(f.pw.value.length<6){err('ne','La contrasenya ha de tenir almenys 6 caràcters.');return;}
+    if(f.pw.value!==f.pw2.value){err('ne','Les contrasenyes no coincideixen.');return;}
+    b.disabled=true;b.textContent='Guardant...';
+    api('contrasenya',{dni:DNI,codi:f.codi.value.trim(),contrasenya:f.pw.value}).then(function(j){
+      if(j.token){TK=j.token;localStorage.setItem('ec_perfil',TK);perfil();return;}
+      b.disabled=false;b.textContent='Guardar i entrar';err('ne',j.error||'Error');
+    }).catch(function(){b.disabled=false;b.textContent='Guardar i entrar';err('ne','No s\'ha pogut connectar.');});
+  };
+}
+// ---------- Perfil ----------
+var CATS={cadet:'Cadet',infantil:'Infantil',base:'Ciclisme Base'};
+function perfil(){
+  if(!TK){login();return;}
+  box('<div class="ld"><div class="spin"></div></div>');
+  api('jo',{},true).then(function(p){
+    if(p._st===401){TK='';localStorage.removeItem('ec_perfil');login();return;}
+    if(p.error){box('<div class="pf-card"><p class="pf-err">'+ecEsc(p.error)+'</p></div>');return;}
+    $('pf-sub').textContent='Hola'+(p.nom?', '+p.nom.split(' ')[0]:'')+'! Aquí tens tota la teva informació del club.';
+    var h='';
+    if(p.corredors.length){
+      var last=p.corredors[0];
+      h+='<h3 class="pf-h">&#x1F6B4; Fitxa de corredor</h3><div class="pf-card pf-rider">'
+        +'<div class="pf-photo">'+(last.img?'<img src="'+ecEsc(last.img)+'" alt="">':'<span>&#x1F6B4;</span>')+'</div>'
+        +'<div><div class="pf-name">'+ecEsc(last.nom)+'</div><div class="pf-tags"><span>'+ecEsc(CATS[last.cat]||last.cat||'')+'</span>'+(last.num?'<span>Dorsal '+ecEsc(last.num)+'</span>':'')+(last.temporada?'<span>Temporada '+ecEsc(last.temporada)+'</span>':'')+'</div>'
+        +'<div class="pf-dni">DNI / llicència: '+ecEsc(p.dni)+'</div>'
+        +(last.llicencia?'<button class="pf-btn sm" onclick="veure(\''+ecEsc(last.llicencia)+'\')">&#x1F4C4; Veure la llicència</button>':'<p class="pf-p" style="margin:.6rem 0 0">La llicència encara no està pujada.</p>')
+        +(p.corredors.length>1?'<div class="pf-hist">Temporades al club: '+p.corredors.map(function(c){return ecEsc(c.temporada||'');}).filter(Boolean).join(' · ')+'</div>':'')+'</div></div>';
+    }
+    h+='<h3 class="pf-h">&#x1F49D; Carnet de soci</h3>';
+    if(p.socis.length){
+      h+=p.socis.map(function(s){return '<a class="pf-soci" href="carnet.html?c='+encodeURIComponent(s.codi)+'"><img src="images/logo-club.png" alt=""><div><small>Carnet de soci &middot; '+ecEsc(s.temporada)+'</small><b>'+ecEsc(s.nom)+'</b><span>Nº '+String(s.num||'').padStart(3,'0')+'</span></div><i>Obrir &rarr;</i></a>';}).join('');
+    }else h+='<div class="pf-card"><p class="pf-p" style="margin:0">Encara no tens carnet de soci. <a href="soci.html">Fes-te soci &rarr;</a></p></div>';
+    h+='<p style="text-align:center;margin-top:2rem"><a href="#" class="pf-out" onclick="sortir();return false">Tancar sessió</a></p>';
+    box(h);
+  }).catch(function(){box('<div class="pf-card"><p class="pf-err">No s\'ha pogut carregar el perfil.</p></div>');});
+}
+function veure(u){$('pf-mo-c').innerHTML=/\.pdf(\?|$)/i.test(u)?'<iframe src="'+u+'" style="width:100%;height:75vh;border:0"></iframe>':'<img src="'+u+'" alt="Llicència" style="width:100%;border-radius:12px">';$('pf-mo').classList.add('open');}
+function sortir(){api('sortir',{},true).catch(function(){});TK='';localStorage.removeItem('ec_perfil');$('pf-sub').textContent='Corredors i socis del club: consulta la teva fitxa, la llicència i el carnet de soci.';login();}
+window.onload=function(){perfil();};
+</script>
+</body>
+</html>
