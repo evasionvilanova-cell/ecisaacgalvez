@@ -745,6 +745,8 @@ a.btn{text-decoration:none}a.btn.bp{color:#fff!important}
       <div class="fg"><label>Telèfon</label><input id="so-tel"></div>
       <div class="fg"><label>Població</label><input id="so-pob"></div>
       <div class="fg"><label>Temporada del carnet</label><input id="so-tpe" placeholder="2026-2027"></div>
+      <div class="fg"><label>Quota pagada (€)</label><input id="so-q" type="number" min="0" step="0.01" placeholder="0"><p class="hint">Posa 0 per a socis d'honor, proves o corredors.</p></div>
+      <div class="fg"><label>Forma de pagament</label><input id="so-pg" placeholder="Bizum, Efectiu, Gratuït..."></div>
       <div class="fg"><label>Nº de soci</label><input id="so-num" type="number" min="1" step="1" placeholder="1"><p class="hint">Si el número ja el té un altre soci, us els intercanviareu.</p></div>
     </div>
     <p class="hint">El soci entra a «El meu perfil» amb el DNI. La primera vegada crea la contrasenya amb un codi que li arriba a aquest correu, o bé li poses tu.</p>
@@ -1045,12 +1047,13 @@ function activarSoci(id,extra){
     .then(function(){if(/@/.test(s.email||''))return enviarCarnet(id,true);})
     .catch(function(e){console.error(e);toast('Error activant (torna-ho a provar)',false);loadSocis();});
 }
-var SOF=[['so-n','nom'],['so-cg','cognoms'],['so-dni','dni'],['so-em','email'],['so-tel','telefon'],['so-pob','poblacio'],['so-tpe','temporada']];
-function editSoci(id){var s=SOCIS.filter(function(x){return x.id===id;})[0];if(!s)return;document.getElementById('so-id').value=id;SOF.forEach(function(f){document.getElementById(f[0]).value=s[f[1]]||'';});document.getElementById('so-num').value=s.num_soci||'';oM('mo-soci');}
+var SOF=[['so-n','nom'],['so-cg','cognoms'],['so-dni','dni'],['so-em','email'],['so-tel','telefon'],['so-pob','poblacio'],['so-tpe','temporada'],['so-pg','pagament']];
+function editSoci(id){var s=SOCIS.filter(function(x){return x.id===id;})[0];if(!s)return;document.getElementById('so-id').value=id;SOF.forEach(function(f){document.getElementById(f[0]).value=s[f[1]]||'';});document.getElementById('so-num').value=s.num_soci||'';document.getElementById('so-q').value=s.quota==null?'':s.quota;oM('mo-soci');}
 function saveSoci(){
   var id=document.getElementById('so-id').value,o={};SOF.forEach(function(f){o[f[1]]=document.getElementById(f[0]).value.trim();});
   if(!o.nom){toast('El nom és obligatori',false);return;}
   if(!o.temporada){toast('La temporada és obligatòria',false);return;}
+  var qv=parseFloat(String(document.getElementById('so-q').value).replace(',','.'));o.quota=isNaN(qv)?0:Math.max(0,qv);
   o.dni=normDni(o.dni)||null;o.email=o.email.toLowerCase()||'-';
   var me=SOCIS.filter(function(x){return x.id===id;})[0];
   var nv=parseInt(document.getElementById('so-num').value,10);nv=nv>0?nv:null;
