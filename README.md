@@ -59,3 +59,10 @@ El pagament fa servir el mateix codi de Redsys que Evasion Print (`lib/redsys.js
 Com funciona: el servidor calcula el preu amb els preus de la base de dades (mai els del navegador), desa la comanda com a *Pendent de pagament* i només llavors envia el client a Redsys. Quan Redsys confirma el pagament (signatura i import comprovats), la comanda passa a **Pagada**. Proves: `npm test`.
 
 Si el pagament online no està configurat, la botiga continua funcionant com abans: comanda sense pagament i instruccions de Bizum/transferència.
+
+## Socis del club i carnet digital
+
+- Pàgina pública `soci.html` (Fes-te soci) i carnet `carnet.html?c=CODI` amb codi QR, per desar com a imatge, imprimir o afegir a la pantalla d'inici.
+- Admin → **Socis**: llistat, activar quotes cobrades a mà, enviar el carnet per correu, baixes, export CSV i configuració (quota, temporada, avantatges, com pagar).
+- Supabase: executa `supabase-socis.sql` un cop.
+- Amb Redsys configurat (vegeu la secció de la botiga), el soci paga online i el carnet s'activa sol quan el banc confirma el pagament. Sense Redsys, la web desa la sol·licitud i l'admin l'activa en cobrar-la.

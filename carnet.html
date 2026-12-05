@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a0a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnet soci">
+<title>Carnet de soci · Escola de Ciclisme Isaac Gálvez</title>
+<link rel="apple-touch-icon" href="images/logo-club.png">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@700;800;900&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/config.js"></script>
+<script src="js/ecdb.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:Montserrat,system-ui,sans-serif;background:radial-gradient(circle at 20% 0%,#5a1040 0,#1a0a12 55%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem 3rem}
+.top{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#ff7ec3;font-weight:800;margin-bottom:1.4rem;text-align:center}
+.top a{color:inherit;text-decoration:none}
+.card{width:100%;max-width:400px;aspect-ratio:1.586;border-radius:22px;position:relative;overflow:hidden;padding:1.3rem 1.4rem;
+  background:linear-gradient(135deg,#fc449d 0%,#c4207a 45%,#3a0a25 100%);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+.card:before{content:"";position:absolute;right:-30%;top:-40%;width:90%;height:180%;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.06) 22px 26px);transform:skewX(-8deg)}
+.card .hd{display:flex;align-items:center;gap:.7rem;position:relative}
+.card .hd img{width:46px;height:46px;border-radius:50%;background:#fff;padding:3px}
+.card .hd small{display:block;font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;opacity:.85;font-weight:800}
+.card .hd b{font-family:Raleway,sans-serif;font-size:.95rem;font-weight:900;line-height:1.1}
+.card .nm{position:absolute;left:1.4rem;bottom:1.25rem;right:42%}
+.card .nm small{font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;opacity:.8;font-weight:800}
+.card .nm div{font-family:Raleway,sans-serif;font-weight:900;font-size:1.35rem;line-height:1.1;margin:.15rem 0 .5rem;word-break:break-word}
+.card .nm span{display:inline-block;background:rgba(0,0,0,.28);border-radius:20px;padding:.25rem .65rem;font-size:.7rem;font-weight:800;margin-right:.3rem}
+.card .qr{position:absolute;right:1.2rem;bottom:1.2rem;width:34%;aspect-ratio:1;background:#fff;border-radius:12px;padding:6px}
+.card .qr svg,.card .qr img{width:100%;height:100%;display:block}
+.st{margin-top:1.4rem;display:inline-flex;align-items:center;gap:.5rem;border-radius:50px;padding:.55rem 1.1rem;font-weight:800;font-size:.8rem}
+.st.ok{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.35)}
+.st.ko{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+.st.wait{background:rgba(250,204,21,.12);color:#fde047;border:1px solid rgba(250,204,21,.3)}
+.acts{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1.6rem}
+.acts button,.acts a{border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;padding:.85rem 1.3rem;border-radius:50px;text-decoration:none;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.acts .pri{background:linear-gradient(135deg,#fc449d,#c4207a);border:0;box-shadow:0 10px 26px rgba(252,68,157,.4)}
+.tip{max-width:400px;margin-top:1.4rem;font-size:.8rem;line-height:1.6;color:rgba(255,255,255,.65);text-align:center}
+.msg{max-width:420px;text-align:center;margin-top:2rem}.msg h1{font-family:Raleway,sans-serif;font-weight:900;font-size:1.6rem;margin:.6rem 0}.msg p{color:rgba(255,255,255,.7);line-height:1.6}
+.spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.2);border-top-color:#fc449d;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ok-banner{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.35);color:#bbf7d0;border-radius:14px;padding:.9rem 1.1rem;max-width:400px;margin-bottom:1.2rem;font-size:.85rem;line-height:1.5;text-align:center}
+@media print{body{background:#fff;padding:0}.top,.acts,.tip,.st,.ok-banner{display:none!important}.card{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:2cm auto;width:8.56cm}}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">Escola de Ciclisme Isaac Gálvez</a></div>
+<div id="app"><div class="msg"><div class="spin"></div><p style="margin-top:1rem">Carregant el carnet...</p></div></div>
+
+<script>
+var q=new URLSearchParams(location.search),CODI=(q.get('c')||'').trim(),JUST_PAID=q.get('pagament')==='ok',S=null;
+function pad(n){return String(n||'').padStart(3,'0');}
+function qrSvg(text){var qr=qrcode(0,'M');qr.addData(text);qr.make();return qr.createSvgTag({cellSize:4,margin:0,scalable:true});}
+function cardUrl(){return location.origin+location.pathname+'?c='+encodeURIComponent(CODI);}
+function show(s){
+  S=s;var app=document.getElementById('app');
+  var actiu=s.estat==='Actiu',baixa=s.estat==='Baixa';
+  var st=actiu?'<div class="st ok">&#x2714; Soci actiu &middot; temporada '+ecEsc(s.temporada)+'</div>'
+    :baixa?'<div class="st ko">&#x2716; Carnet no vàlid (baixa)</div>'
+    :'<div class="st wait">&#x23F3; Pendent de confirmar el pagament</div>';
+  app.style.display='flex';app.style.flexDirection='column';app.style.alignItems='center';
+  app.innerHTML=(JUST_PAID&&actiu?'<div class="ok-banner">&#x1F389; <b>Benvingut/da al club!</b> El pagament s\'ha fet correctament. Aquest és el teu carnet: <b>desa\'l</b> amb un dels botons de sota.</div>':'')
+    +'<div class="card" id="card"><div class="hd"><img src="images/logo-club.png" alt=""><div><small>Carnet de soci</small><b>Escola de Ciclisme<br>Isaac Gálvez</b></div></div>'
+    +'<div class="nm"><small>Soci/a</small><div>'+ecEsc(s.nom)+' '+ecEsc(s.cognoms||'')+'</div><span>Nº '+(s.num_soci?pad(s.num_soci):'—')+'</span><span>'+ecEsc(s.temporada)+'</span></div>'
+    +'<div class="qr">'+qrSvg(cardUrl())+'</div></div>'+st
+    +(actiu?'<div class="acts"><button class="pri" onclick="descarregar()">&#x2B07; Desar com a imatge</button><button onclick="copiar(this)">&#x1F517; Copiar enllaç</button><button onclick="window.print()">&#x1F5A8; Imprimir</button></div>'
+      +'<p class="tip">Desa aquesta pàgina a la pantalla d\'inici del mòbil (al navegador: <b>Compartir → Afegir a la pantalla d\'inici</b>) i tindràs el carnet sempre a mà. El codi QR permet comprovar que el carnet és vàlid.</p>':'');
+}
+function msg(icon,title,text){document.getElementById('app').innerHTML='<div class="msg"><div style="font-size:3rem">'+icon+'</div><h1>'+title+'</h1><p>'+text+'</p></div>';}
+function carregar(tries){
+  if(!CODI||CODI.length<16){msg('&#x1F50D;','Carnet no trobat','L\'enllaç del carnet no és correcte. Revisa que l\'hagis copiat sencer.');return;}
+  if(!ECDB.ready){msg('&#x26A0;&#xFE0F;','No disponible','El servei de carnets encara no està configurat.');return;}
+  ECDB.client.rpc('carnet',{p_codi:CODI}).then(function(r){
+    var s=r.data&&r.data[0];
+    if(r.error||!s){msg('&#x1F50D;','Carnet no trobat','No hem trobat cap carnet amb aquest enllaç.');return;}
+    // Després de pagar, la confirmació del banc pot trigar uns segons
+    if(s.estat!=='Actiu'&&JUST_PAID&&tries<10){document.getElementById('app').innerHTML='<div class="msg"><div class="spin"></div><p style="margin-top:1rem">Confirmant el pagament amb el banc...</p></div>';setTimeout(function(){carregar(tries+1);},2000);return;}
+    show(s);
+  }).catch(function(){msg('&#x26A0;&#xFE0F;','Error','No s\'ha pogut carregar el carnet. Torna-ho a provar.');});
+}
+function copiar(b){var u=cardUrl();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.innerHTML='&#x2714; Copiat';}).catch(function(){prompt('Copia aquest enllaç:',u);});}
+// Dibuixa el carnet en un canvas i el descarrega com a PNG
+function descarregar(){
+  var W=1012,H=638,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  function rr(X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
+  rr(0,0,W,H,48);x.save();x.clip();
+  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#fc449d');g.addColorStop(.45,'#c4207a');g.addColorStop(1,'#3a0a25');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.globalAlpha=.07;x.strokeStyle='#fff';x.lineWidth=10;for(var i=-H;i<W*1.5;i+=60){x.beginPath();x.moveTo(W*.55+i*.3,0);x.lineTo(W*.55+i*.3-H*.45,H);x.stroke();}x.globalAlpha=1;
+  var logo=new Image();logo.onload=function(){
+    x.fillStyle='#fff';x.beginPath();x.arc(92,92,58,0,7);x.fill();x.drawImage(logo,40,40,104,104);
+    x.fillStyle='#fff';x.font='800 20px Montserrat,Arial';x.globalAlpha=.85;x.fillText('CARNET DE SOCI',176,74);x.globalAlpha=1;
+    x.font='900 30px Raleway,Arial';x.fillText('Escola de Ciclisme',176,110);x.fillText('Isaac Gálvez',176,144);
+    x.globalAlpha=.8;x.font='800 18px Montserrat,Arial';x.fillText('SOCI/A',56,H-200);x.globalAlpha=1;
+    x.font='900 46px Raleway,Arial';var nom=(S.nom+' '+(S.cognoms||'')).trim(),words=nom.split(' '),line='',y=H-150,lines=[];
+    words.forEach(function(w){var t=line?line+' '+w:w;if(x.measureText(t).width>W*.52&&line){lines.push(line);line=w;}else line=t;});lines.push(line);
+    lines.slice(-2).forEach(function(l,i,a){x.fillText(l,56,y-(a.length-1-i)*50);});
+    function pill(t,X){x.font='800 22px Montserrat,Arial';var w=x.measureText(t).width+36;x.fillStyle='rgba(0,0,0,.3)';rr(X,H-100,w,44,22);x.fill();x.fillStyle='#fff';x.fillText(t,X+18,H-70);return X+w+12;}
+    var nx=pill('Nº '+pad(S.num_soci),56);pill(String(S.temporada),nx);
+    var qr=qrcode(0,'M');qr.addData(cardUrl());qr.make();var n=qr.getModuleCount(),sz=300,cell=Math.floor((sz-24)/n),qx=W-sz-48,qy=H-sz-48;
+    x.fillStyle='#fff';rr(qx,qy,sz,sz,24);x.fill();x.fillStyle='#1a0a12';var off=(sz-cell*n)/2;
+    for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(qr.isDark(r,k))x.fillRect(qx+off+k*cell,qy+off+r*cell,cell,cell);
+    x.restore();
+    var a=document.createElement('a');a.download='carnet-soci-'+pad(S.num_soci)+'.png';a.href=c.toDataURL('image/png');a.click();
+  };
+  logo.src='images/logo-club.png';
+}
+window.onload=function(){if(JUST_PAID)history.replaceState(null,'',location.pathname+'?c='+encodeURIComponent(CODI)+'&pagament=ok');carregar(0);};
+</script>
+</body>
+</html>
