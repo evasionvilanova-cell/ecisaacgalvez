@@ -2,7 +2,7 @@
 // Accions (POST, JSON {accio, ...}): entrar · codi · contrasenya · jo · sortir · admin-contrasenya
 import { supaReady, rest } from "../lib/supa.js";
 import { emailReady, sendMail } from "../lib/email.js";
-import { normDni, validDni, hashPass, checkPass, emailsFor, maskEmail, newCode, useCode, newSession, sessionDni, endSession, profile, knownDni } from "../lib/perfil.js";
+import { normDni, validDni, hashPass, checkPass, emailsFor, maskEmail, newCode, codeRecent, useCode, newSession, sessionDni, endSession, profile, knownDni } from "../lib/perfil.js";
 
 const SUPA = () => (process.env.SUPABASE_URL || "https://dofujojcmeuqokjfstjx.supabase.co").replace(/\/+$/, "");
 const ANON = () => process.env.SUPABASE_ANON_KEY || "sb_publishable_uchtC1tX2giZKj4WtpC8gg_m1VzyjNo";
@@ -26,7 +26,8 @@ export default async function handler(req, res) {
         if (!validDni(dni) || !d.contrasenya) return res.status(400).json({ error: NO });
         const p = (await rest(`perfils?select=*&dni=eq.${encodeURIComponent(dni)}`))[0];
         if (p && p.bloquejat_fins && new Date(p.bloquejat_fins) > new Date()) return res.status(429).json({ error: "Massa intents. Torna-ho a provar d'aquí a 15 minuts o recupera la contrasenya." });
-        if (!p || !p.pass_hash) return res.status(401).json({ error: NO, sensePass: !!(p || await knownDni(dni)) });
+        // Mateixa resposta tant si el DNI no existeix com si encara no té contrasenya (no es revela qui és del club)
+        if (!p || !p.pass_hash) return res.status(401).json({ error: NO + " Si és el primer cop, crea la contrasenya." });
         if (!checkPass(d.contrasenya, p.pass_hash)) {
           const n = (p.intents || 0) + 1;
           await rest(`perfils?dni=eq.${encodeURIComponent(dni)}`, { method: "PATCH", body: { intents: n, bloquejat_fins: n >= 8 ? new Date(Date.now() + 15 * 60e3).toISOString() : null } });
@@ -38,16 +39,18 @@ export default async function handler(req, res) {
       case "codi": { // envia un codi per crear o recuperar la contrasenya
         const generic = { ok: true, msg: "Si aquest DNI està registrat al club, rebràs un codi al correu que tenim." };
         if (!validDni(dni)) return res.status(400).json({ error: "Escriu el DNI o número de llicència." });
-        const emails = await emailsFor(dni);
-        if (!emails.length) return res.status(200).json({ ...generic, senseCorreu: await knownDni(dni) });
         if (!emailReady()) return res.status(503).json({ error: "L'enviament de correus encara no està configurat. Demana la contrasenya al club." });
+        const emails = await emailsFor(dni);
+        // La resposta és sempre la mateixa: no es revela si el DNI existeix ni quin correu té
+        if (!emails.length) return res.status(200).json(generic);
+        if (await codeRecent(dni)) return res.status(200).json(generic);
         const code = await newCode(dni);
         await sendMail({
           to: emails[0], subject: `Codi d'accés: ${code} · Escola de Ciclisme Isaac Gálvez`,
           text: `El teu codi per crear o recuperar la contrasenya de «El meu perfil» és: ${code}\n\nCaduca en 15 minuts. Si no l'has demanat tu, ignora aquest correu.`,
           html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#1a0a12"><h2 style="margin:0 0 12px">El meu perfil · Escola de Ciclisme Isaac Gálvez</h2><p>El teu codi per crear o recuperar la contrasenya és:</p><p style="font-size:34px;font-weight:900;letter-spacing:8px;color:#c4207a;margin:18px 0">${code}</p><p style="color:#6b3a55;font-size:13px">Caduca en 15 minuts. Si no l'has demanat tu, pots ignorar aquest correu.</p></div>`,
         });
-        return res.status(200).json({ ...generic, a: maskEmail(emails[0]) });
+        return res.status(200).json(generic);
       }
       case "contrasenya": { // codi + contrasenya nova → entra
         const pass = String(d.contrasenya || "");

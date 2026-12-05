@@ -161,7 +161,6 @@ function login(){
     api('entrar',{dni:DNI,contrasenya:f.pw.value}).then(function(j){
       if(j.token){TK=j.token;localStorage.setItem('ec_perfil',TK);perfil();return;}
       b.disabled=false;b.textContent='Entrar';
-      if(j.sensePass){err('le','Aquest DNI encara no té contrasenya. Crea-la amb l\'enllaç de sota.');return;}
       err('le',j.error||'Error');
     }).catch(function(){b.disabled=false;b.textContent='Entrar';err('le','No s\'ha pogut connectar.');});
   };
@@ -178,14 +177,12 @@ function pas1(){
     api('codi',{dni:DNI}).then(function(j){
       b.disabled=false;b.textContent='Enviar-me el codi';
       if(j.error){err('ce',j.error);return;}
-      if(j.senseCorreu){err('ce','El club no té cap correu per a aquest DNI. Demana al club que l\'afegeixi a la teva fitxa.');return;}
-      if(!j.a){err('ce','No trobem aquest DNI. Revisa\'l o contacta amb el club.');return;}
-      pas2(j.a);
+      pas2();
     }).catch(function(){b.disabled=false;b.textContent='Enviar-me el codi';err('ce','No s\'ha pogut connectar.');});
   };
 }
 function pas2(a){
-  box('<div class="pf-card pf-auth"><h2>Escriu el codi</h2><p class="pf-p">Hem enviat un codi a <b>'+ecEsc(a)+'</b>. Mira també a la carpeta de correu brossa (spam).</p>'
+  box('<div class="pf-card pf-auth"><h2>Escriu el codi</h2><p class="pf-p">Si aquest DNI està registrat al club, t\'hem enviat un codi de 6 xifres al <b>correu que tenim a la fitxa</b>. Mira també a la carpeta de correu brossa (spam). Si no t\'arriba, contacta amb el club.</p>'
     +'<form id="nf" novalidate><div class="pf-f"><label>Codi de 6 xifres</label><input name="codi" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="pf-code"></div>'
     +'<div class="pf-f"><label>Nova contrasenya (mínim 6)</label><input name="pw" type="password" autocomplete="new-password"></div>'
     +'<div class="pf-f"><label>Repeteix la contrasenya</label><input name="pw2" type="password" autocomplete="new-password"></div>'

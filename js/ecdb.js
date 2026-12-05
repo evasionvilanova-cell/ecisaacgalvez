@@ -15,6 +15,7 @@
       return o;
     });
   }
+  var PUBLIC_COLS = { corredors: 'id,created_at,name,cat,img,num,notes,temporada' };
   function ok(res) { if (res.error) throw res.error; return res.data; }
   function sheets(params) {
     if (!C.SHEETS_API) return Promise.reject(new Error('Sense backend'));
@@ -28,7 +29,9 @@
     // ---------- Lectura (pàgines públiques) ----------
     getAll: function (table) {
       if (!READY) return sheets('action=getAll&table=' + encodeURIComponent(table));
-      return sb.from(table).select('*').order('created_at', { ascending: true }).then(ok).then(clean);
+      // A les pàgines públiques només es demanen les columnes públiques (el DNI, correu i llicència són privats)
+      var cols = (!window.EC_ADMIN && PUBLIC_COLS[table]) || '*';
+      return sb.from(table).select(cols).order('created_at', { ascending: true }).then(ok).then(clean);
     },
     getConfig: function () {
       if (!READY) return sheets('action=getConfig');

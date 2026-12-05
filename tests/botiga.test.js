@@ -165,9 +165,9 @@ test("perfil: crear contrasenya amb codi per correu, entrar i veure fitxa i carn
   DB.corredors.push({ id: "k1", name: "Marc Garcia", cat: "cadet", dni: "12345678Z", email: "familia@x.cat", temporada: "2027", llicencia_img: "llicencies/a.jpg", soci_id: "s1" });
   DB.socis.push({ id: "s1", nom: "Marc", cognoms: "Garcia", num_soci: 3, temporada: "2027", estat: "Actiu", codi: "CODICODICODICODICODI", dni: "12345678Z" });
   let r = await call({ accio: "entrar", dni: "12345678-z", contrasenya: "x" });
-  assert.equal(r.code, 401); assert.equal(r.body.sensePass, true);
+  assert.equal(r.code, 401); assert.equal(r.body.sensePass, undefined);
   r = await call({ accio: "codi", dni: "12345678z" });
-  assert.equal(r.code, 200); assert.match(r.body.a, /@x\.cat$/);
+  assert.equal(r.code, 200); assert.equal(r.body.a, undefined);
   const code = MAILS[0].subject.match(/(\d{6})/)[1];
   assert.deepEqual(MAILS[0].to, ["familia@x.cat"]);
   r = await call({ accio: "contrasenya", dni: "12345678Z", codi: "000000" === code ? "111111" : "000000", contrasenya: "secret1" });
@@ -194,4 +194,24 @@ test("perfil: un DNI d'un altre no veu res i la sessió falsa no entra", async (
   assert.equal(r.code, 401);
   const r2 = await call({ accio: "admin-contrasenya", dni: "12345678Z", contrasenya: "abcdef" }, "fals");
   assert.equal(r2.code, 401);
+});
+
+test("seguretat: ningú pot fer-se soci amb el DNI d'un corredor i rebre el codi al seu correu", async () => {
+  reset(); MAILS.length = 0; process.env.RESEND_API_KEY = "re_x";
+  DB.corredors.push({ id: "k1", name: "Nen", cat: "cadet", dni: "11111111H", email: "familia@x.cat", created_at: "2026-01-01" });
+  // atacant: sol·licitud pública i fins i tot un soci actiu (pagat) amb el DNI del nen i el seu correu
+  DB.socis.push({ id: "a1", dni: "11111111H", email: "atacant@evil.com", estat: "Sol·licitud", created_at: "2026-02-01" });
+  DB.socis.push({ id: "a2", dni: "11111111H", email: "atacant@evil.com", estat: "Actiu", created_at: "2026-02-02" });
+  await call({ accio: "codi", dni: "11111111H" });
+  assert.equal(MAILS.length, 1);
+  assert.deepEqual(MAILS[0].to, ["familia@x.cat"]);
+  // segona petició al moment: no s'envia (màxim 1 per minut)
+  await call({ accio: "codi", dni: "11111111H" });
+  assert.equal(MAILS.length, 1);
+  // DNI només amb una sol·licitud pública (no activa): no s'envia res
+  MAILS.length = 0;
+  DB.socis.push({ id: "a3", dni: "22222222J", email: "atacant@evil.com", estat: "Sol·licitud" });
+  const r = await call({ accio: "codi", dni: "22222222J" });
+  assert.equal(r.code, 200); assert.equal(MAILS.length, 0);
+  delete process.env.RESEND_API_KEY;
 });
