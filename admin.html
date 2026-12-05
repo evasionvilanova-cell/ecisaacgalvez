@@ -694,7 +694,7 @@ window.onload=function(){
   if(!ECDB.ready){document.getElementById('s-cfg').classList.remove('hide');return;}
   ECDB.isAdmin().then(function(ok){
     if(ok){openApp();}else{document.getElementById('s-login').classList.remove('hide');}
-  });
+  }).catch(function(e){console.error(e);document.getElementById('s-login').classList.remove('hide');});
   addUploaders();
 };
 

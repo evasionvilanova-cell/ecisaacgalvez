@@ -88,10 +88,14 @@
     logout: function () { return sb.auth.signOut(); },
     isAdmin: function () {
       if (!READY) return Promise.resolve(false);
-      return sb.auth.getSession().then(function (r) {
+      var check = sb.auth.getSession().then(function (r) {
         if (!r.data.session) return false;
         return sb.rpc('is_admin').then(function (x) { return x.data === true; });
-      });
+      }).catch(function () { return false; });
+      // Si la sessió guardada es queda penjada (sessió antiga, diverses pestanyes obertes...),
+      // al cap de 6 s es mostra igualment la pantalla d'entrada.
+      var timeout = new Promise(function (res) { setTimeout(function () { res(false); }, 6000); });
+      return Promise.race([check, timeout]);
     },
 
     // Llegeix l'antic Google Sheets (per a la importació)
