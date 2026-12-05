@@ -745,6 +745,7 @@ a.btn{text-decoration:none}a.btn.bp{color:#fff!important}
       <div class="fg"><label>Telèfon</label><input id="so-tel"></div>
       <div class="fg"><label>Població</label><input id="so-pob"></div>
       <div class="fg"><label>Temporada del carnet</label><input id="so-tpe" placeholder="2026-2027"></div>
+      <div class="fg"><label>Nº de soci</label><input id="so-num" type="number" min="1" step="1" placeholder="1"><p class="hint">Si el número ja el té un altre soci, us els intercanviareu.</p></div>
     </div>
     <p class="hint">El soci entra a «El meu perfil» amb el DNI. La primera vegada crea la contrasenya amb un codi que li arriba a aquest correu, o bé li poses tu.</p>
     <div class="mf"><button class="btn bs" type="button" onclick="passSoci()">&#x1F511; Posar contrasenya</button><div style="flex:1"></div><button class="btn bs" onclick="cM('mo-soci')">Cancel·lar</button><button class="btn bp" onclick="saveSoci()">Guardar</button></div>
@@ -1045,13 +1046,24 @@ function activarSoci(id,extra){
     .catch(function(e){console.error(e);toast('Error activant (torna-ho a provar)',false);loadSocis();});
 }
 var SOF=[['so-n','nom'],['so-cg','cognoms'],['so-dni','dni'],['so-em','email'],['so-tel','telefon'],['so-pob','poblacio'],['so-tpe','temporada']];
-function editSoci(id){var s=SOCIS.filter(function(x){return x.id===id;})[0];if(!s)return;document.getElementById('so-id').value=id;SOF.forEach(function(f){document.getElementById(f[0]).value=s[f[1]]||'';});oM('mo-soci');}
+function editSoci(id){var s=SOCIS.filter(function(x){return x.id===id;})[0];if(!s)return;document.getElementById('so-id').value=id;SOF.forEach(function(f){document.getElementById(f[0]).value=s[f[1]]||'';});document.getElementById('so-num').value=s.num_soci||'';oM('mo-soci');}
 function saveSoci(){
   var id=document.getElementById('so-id').value,o={};SOF.forEach(function(f){o[f[1]]=document.getElementById(f[0]).value.trim();});
   if(!o.nom){toast('El nom és obligatori',false);return;}
   if(!o.temporada){toast('La temporada és obligatòria',false);return;}
   o.dni=normDni(o.dni)||null;o.email=o.email.toLowerCase()||'-';
-  ECDB.update('socis',id,o).then(function(){cM('mo-soci');toast('Soci actualitzat');loadSocis();}).catch(function(e){console.error(e);toast('Error: '+(e.message||''),false);});
+  var me=SOCIS.filter(function(x){return x.id===id;})[0];
+  var nv=parseInt(document.getElementById('so-num').value,10);nv=nv>0?nv:null;
+  if(nv&&!me.codi){toast('Primer activa el soci; després li pots canviar el número',false);return;}
+  // Si el número ja el té un altre soci de la mateixa temporada, s'intercanvien
+  var other=nv?SOCIS.filter(function(x){return x.id!==id&&String(x.temporada)===String(o.temporada)&&+x.num_soci===nv;})[0]:null;
+  if(other&&!confirm('El Nº '+String(nv).padStart(3,'0')+' ja el té '+other.nom+' '+(other.cognoms||'')+'.\n\nVols intercanviar els números? ('+other.nom+' passarà a tenir el '+(me.num_soci?String(me.num_soci).padStart(3,'0'):'cap número')+')'))return;
+  var steps=Promise.resolve();
+  if(other)steps=steps.then(function(){return ECDB.update('socis',other.id,{num_soci:null});});
+  steps=steps.then(function(){return ECDB.update('socis',id,Object.assign({},o,{num_soci:nv}));});
+  if(other)steps=steps.then(function(){return ECDB.update('socis',other.id,{num_soci:me.num_soci||null});});
+  steps.then(function(){cM('mo-soci');toast(other?'Números intercanviats':'Soci actualitzat');loadSocis();})
+    .catch(function(e){console.error(e);toast(/duplicate|unique|23505/i.test(String(e.message))?'Aquest número ja està agafat en aquesta temporada':'Error: '+(e.message||''),false);loadSocis();});
 }
 function passSoci(){
   var dni=normDni(document.getElementById('so-dni').value);if(!dni){toast('Escriu primer el DNI',false);return;}
