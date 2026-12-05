@@ -148,7 +148,7 @@ footer{background:#050505;border-top:3px solid;border-image:linear-gradient(90de
           <div class="sc-f"><label>Cognoms *</label><input name="cognoms" required autocomplete="family-name"></div>
           <div class="sc-f sc-full"><label>Correu electrònic *</label><input name="email" type="email" required autocomplete="email"></div>
           <div class="sc-f"><label>Telèfon *</label><input name="telefon" type="tel" required autocomplete="tel"></div>
-          <div class="sc-f"><label>DNI / NIE</label><input name="dni"></div>
+          <div class="sc-f"><label>DNI / NIE *</label><input name="dni" required autocapitalize="characters" placeholder="Per entrar a El meu perfil"></div>
           <div class="sc-f"><label>Data de naixement</label><input name="data_naixement" type="date"></div>
           <div class="sc-f"><label>Població</label><input name="poblacio" value="Vilanova i la Geltrú"></div>
           <div class="sc-f sc-full"><label>Comentaris</label><textarea name="notes" rows="2" placeholder="Ets familiar d'algun corredor? Explica-ho aquí"></textarea></div>
@@ -201,6 +201,7 @@ function enviar(e){
   if(f.email.value&&!/^\S+@\S+\.\S+$/.test(f.email.value))bad.push(f.email);
   if(bad.length){bad.forEach(function(x){(x.type==='checkbox'?x.parentNode:x).classList.add('bad');});err.textContent='Revisa els camps obligatoris (*).';return;}
   var d={};['nom','cognoms','email','telefon','dni','data_naixement','poblacio','notes'].forEach(function(k){d[k]=f[k].value.trim();});
+  d.dni=d.dni.toUpperCase().replace(/[^0-9A-Z]/g,'');
   btn.disabled=true;err.textContent='';
   if(ONLINE){
     btn.textContent='Connectant amb el banc...';

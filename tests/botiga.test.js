@@ -113,7 +113,7 @@ test("alta de soci: quota del servidor, pagament → actiu amb número", async (
   reset();
   DB.socis.push({ id: "old", temporada: "2027", num_soci: 4, estat: "Actiu", quota: 50 });
   const res = fakeRes();
-  await sociCheckout(req({ method: "card", soci: { nom: "Pere", cognoms: "Mas", email: "pere@x.cat", telefon: "600111222" } }), res);
+  await sociCheckout(req({ method: "card", soci: { nom: "Pere", cognoms: "Mas", email: "pere@x.cat", telefon: "600111222", dni: "11111111-h" } }), res);
   assert.equal(res.code, 200);
   const s = DB.socis.find((x) => x.nom === "Pere");
   assert.equal(s.estat, "Pendent de pagament");
@@ -132,7 +132,7 @@ test("alta de soci: quota del servidor, pagament → actiu amb número", async (
 
 test("soci: pagament denegat no s'activa", async () => {
   reset();
-  await sociCheckout(req({ method: "bizum", soci: { nom: "Laia", email: "l@x.cat", telefon: "600111222" } }), fakeRes());
+  await sociCheckout(req({ method: "bizum", soci: { nom: "Laia", email: "l@x.cat", telefon: "600111222", dni: "22222222J" } }), fakeRes());
   const s = DB.socis[0];
   await notify(req(signNotification(redsysConfig(), { Ds_Order: s.redsys_order, Ds_Amount: "5000", Ds_Response: "9915" })), fakeRes());
   assert.equal(s.estat, "Pagament fallit");

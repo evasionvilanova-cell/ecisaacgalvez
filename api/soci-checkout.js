@@ -4,6 +4,7 @@ import { supaReady, rest } from "../lib/supa.js";
 import { redsysConfig, buildPayment } from "../lib/redsys.js";
 import { newRedsysOrder } from "../lib/botiga.js";
 import { newCodi, socisConfig } from "../lib/socis.js";
+import { normDni } from "../lib/perfil.js";
 
 const str = (v, n = 200) => String(v ?? "").trim().slice(0, n);
 
@@ -23,6 +24,7 @@ export default async function handler(req, res) {
   if (!str(p.nom)) err.push("Escriu el nom.");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(str(p.email))) err.push("Revisa el correu.");
   if (str(p.telefon).replace(/\D/g, "").length < 9) err.push("Escriu un telèfon de 9 xifres.");
+  if (normDni(p.dni).length < 5) err.push("Escriu el DNI.");
   if (!["card", "bizum"].includes(d.method)) err.push("Tria com vols pagar.");
   if (d.method === "bizum" && !cfg.bizum) err.push("Bizum no està disponible.");
   if (err.length) return res.status(400).json({ error: err.join(" ") });
@@ -38,7 +40,7 @@ export default async function handler(req, res) {
       body: {
         temporada: sc.temporada, quota: sc.quota, estat: "Pendent de pagament", codi, redsys_order: redsysOrder,
         nom: str(p.nom, 80), cognoms: str(p.cognoms, 120), email: str(p.email).toLowerCase(), telefon: str(p.telefon, 40),
-        dni: str(p.dni, 20), poblacio: str(p.poblacio, 80), notes: str(p.notes, 500),
+        dni: normDni(p.dni), poblacio: str(p.poblacio, 80), notes: str(p.notes, 500),
         data_naixement: /^\d{4}-\d{2}-\d{2}$/.test(str(p.data_naixement)) ? p.data_naixement : null,
         pagament: d.method === "bizum" ? "Bizum (Redsys)" : "Targeta (Redsys)",
       },

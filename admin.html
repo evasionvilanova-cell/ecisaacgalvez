@@ -732,6 +732,24 @@ a.btn{text-decoration:none}a.btn.bp{color:#fff!important}
   </div>
 </div>
 
+<div class="mo" id="mo-soci">
+  <div class="mb2">
+    <button class="mc" onclick="cM('mo-soci')">&#x2715;</button>
+    <div class="mt">Editar soci</div>
+    <input type="hidden" id="so-id">
+    <div class="g2">
+      <div class="fg"><label>Nom</label><input id="so-n"></div>
+      <div class="fg"><label>Cognoms</label><input id="so-cg"></div>
+      <div class="fg"><label>DNI (per entrar a El meu perfil)</label><input id="so-dni" autocomplete="off" placeholder="12345678Z"></div>
+      <div class="fg"><label>Correu</label><input id="so-em" type="email"></div>
+      <div class="fg"><label>Telèfon</label><input id="so-tel"></div>
+      <div class="fg"><label>Població</label><input id="so-pob"></div>
+    </div>
+    <p class="hint">El soci entra a «El meu perfil» amb el DNI. La primera vegada crea la contrasenya amb un codi que li arriba a aquest correu, o bé li poses tu.</p>
+    <div class="mf"><button class="btn bs" type="button" onclick="passSoci()">&#x1F511; Posar contrasenya</button><div style="flex:1"></div><button class="btn bs" onclick="cM('mo-soci')">Cancel·lar</button><button class="btn bp" onclick="saveSoci()">Guardar</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast">&#x2713; <span id="tmsg">Guardat!</span></div>
 
 <script>
@@ -985,7 +1003,7 @@ function renderSocis(){
   w.innerHTML='<table class="tbl"><thead><tr><th>Nº</th><th>Soci/a</th><th>Contacte</th><th>Temporada</th><th>Estat</th><th></th></tr></thead><tbody>'+l.map(function(s){
     var act=s.estat==='Actiu';
     return '<tr><td class="so-num">'+(s.num_soci?String(s.num_soci).padStart(3,'0'):'—')+'</td>'
-      +'<td><b>'+ecEsc(s.nom)+' '+ecEsc(s.cognoms)+'</b>'+(s.dni?'<br><span style="color:#6b3a55">'+ecEsc(s.dni)+'</span>':'')+(s.notes?'<br><span style="color:#6b3a55;font-size:.72rem">&#x1F4AC; '+ecEsc(s.notes)+'</span>':'')+'</td>'
+      +'<td><b>'+ecEsc(s.nom)+' '+ecEsc(s.cognoms)+'</b>'+(s.dni?'<br><span style="color:#6b3a55">DNI '+ecEsc(s.dni)+'</span>':'<br><span style="color:#b45309;font-size:.7rem">&#x26A0; Sense DNI: no pot entrar a El meu perfil</span>')+(s.notes?'<br><span style="color:#6b3a55;font-size:.72rem">&#x1F4AC; '+ecEsc(s.notes)+'</span>':'')+'</td>'
       +'<td><a href="mailto:'+ecEsc(s.email)+'">'+ecEsc(s.email)+'</a><br><a href="tel:'+ecEsc(s.telefon)+'">'+ecEsc(s.telefon)+'</a></td>'
       +'<td>'+ecEsc(s.temporada)+'<br><span style="color:#6b3a55;font-size:.72rem">'+eur(s.quota)+' &middot; '+ecEsc(s.pagament||'')+'</span></td>'
       +'<td><span class="badge st-'+ecEsc(s.estat).replace(/ /g,'-')+'">'+ecEsc(s.estat)+'</span></td>'
@@ -993,7 +1011,7 @@ function renderSocis(){
       +(act?'<a class="btn bs sm" href="'+ecEsc(socUrl(s))+'" target="_blank">&#x1FAAA; Carnet</a><button class="btn bp sm" onclick="enviarCarnet(\''+s.id+'\')">&#x2709; Enviar</button>'
            :'<button class="btn bp sm" onclick="activarSoci(\''+s.id+'\')">&#x2714; Pagat: activar</button>')
       +(act?'<button class="btn bs sm" title="Donar de baixa" onclick="baixaSoci(\''+s.id+'\')">Baixa</button>':'')
-      +'<button class="btn bd2 sm" onclick="delSoci(\''+s.id+'\')">&#x1F5D1;</button></div></td></tr>';
+      +'<button class="btn bs sm" title="Editar dades, DNI i contrasenya" onclick="editSoci(\''+s.id+'\')">&#x270F;&#xFE0F;</button><button class="btn bd2 sm" onclick="delSoci(\''+s.id+'\')">&#x1F5D1;</button></div></td></tr>';
   }).join('')+'</tbody></table>';
 }
 // Envia el carnet per correu des del Gmail del club (api/soci-email). Si no està configurat, obre el correu de l'ordinador.
@@ -1025,13 +1043,27 @@ function activarSoci(id,extra){
     .then(function(){if(/@/.test(s.email||''))return enviarCarnet(id,true);})
     .catch(function(e){console.error(e);toast('Error activant (torna-ho a provar)',false);loadSocis();});
 }
+var SOF=[['so-n','nom'],['so-cg','cognoms'],['so-dni','dni'],['so-em','email'],['so-tel','telefon'],['so-pob','poblacio']];
+function editSoci(id){var s=SOCIS.filter(function(x){return x.id===id;})[0];if(!s)return;document.getElementById('so-id').value=id;SOF.forEach(function(f){document.getElementById(f[0]).value=s[f[1]]||'';});oM('mo-soci');}
+function saveSoci(){
+  var id=document.getElementById('so-id').value,o={};SOF.forEach(function(f){o[f[1]]=document.getElementById(f[0]).value.trim();});
+  if(!o.nom){toast('El nom és obligatori',false);return;}
+  o.dni=normDni(o.dni)||null;o.email=o.email.toLowerCase()||'-';
+  ECDB.update('socis',id,o).then(function(){cM('mo-soci');toast('Soci actualitzat');loadSocis();}).catch(function(e){console.error(e);toast('Error: '+(e.message||''),false);});
+}
+function passSoci(){
+  var dni=normDni(document.getElementById('so-dni').value);if(!dni){toast('Escriu primer el DNI',false);return;}
+  var p=prompt('Contrasenya per a '+dni+' (mínim 6 caràcters):');if(!p)return;
+  ECDB.client.auth.getSession().then(function(r){return fetch('/api/perfil',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(r.data.session&&r.data.session.access_token)},body:JSON.stringify({accio:'admin-contrasenya',dni:dni,contrasenya:p})});})
+    .then(function(r){return r.json();}).then(function(j){if(j.ok)toast('Contrasenya guardada. Recorda guardar el DNI.');else toast(j.error||'Error',false);}).catch(function(){toast('Error',false);});
+}
 function baixaSoci(id){if(!confirm('Donar de baixa aquest soci? El carnet deixarà de ser vàlid.'))return;ECDB.update('socis',id,{estat:'Baixa'}).then(loadSocis);}
 function delSoci(id){if(!confirm('Esborrar aquest soci definitivament?'))return;ECDB.remove('socis',id).then(function(){toast('Esborrat');loadSocis();});}
 function nouSoci(){
   var nom=prompt('Nom del soci/a:');if(!nom)return;
-  var cog=prompt('Cognoms:')||'';var em=prompt('Correu electrònic (per enviar-li el carnet):')||'';var tel=prompt('Telèfon:')||'';
+  var cog=prompt('Cognoms:')||'';var dni=prompt('DNI (per entrar a El meu perfil):')||'';var em=prompt('Correu electrònic (per enviar-li el carnet):')||'';var tel=prompt('Telèfon:')||'';
   var pag=prompt('Com ha pagat la quota? (Efectiu, Bizum, Transferència...)','Efectiu')||'Efectiu';
-  var row={nom:nom.trim(),cognoms:cog.trim(),email:em.trim().toLowerCase()||'-',telefon:tel.trim(),temporada:socTemp(),quota:socQuota(),pagament:pag,estat:'Sol·licitud'};
+  var row={nom:nom.trim(),cognoms:cog.trim(),dni:normDni(dni)||null,email:em.trim().toLowerCase()||'-',telefon:tel.trim(),temporada:socTemp(),quota:socQuota(),pagament:pag,estat:'Sol·licitud'};
   ECDB.client.from('socis').insert(row).select('id').then(function(r){
     if(r.error)throw r.error;var id=r.data[0].id;
     return ECDB.getAll('socis').then(function(d){SOCIS=d;return activarSoci(id,{pagament:pag});});
