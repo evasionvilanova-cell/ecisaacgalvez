@@ -68,6 +68,8 @@
     // La portada ja tenia botó i menú propis (sense funció): els substituïm pel menú comú
     var oldB = document.getElementById('hamburger'), oldM = document.getElementById('mobile-menu');
     if (oldB) oldB.remove(); if (oldM) oldM.remove();
+    // Botons de menú antics sense funció (p. ex. a Equip Cadet)
+    nav.querySelectorAll('.hamburger, .burger, .menu-toggle').forEach(function (el) { el.remove(); });
     var links = Array.prototype.slice.call(nav.querySelectorAll('.nav-links a'));
     if (!links.length) return;
     var btn = document.createElement('button');
