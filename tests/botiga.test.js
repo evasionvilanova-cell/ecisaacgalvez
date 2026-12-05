@@ -129,18 +129,20 @@ test("soci: pagament denegat no s'activa", async () => {
   assert.equal(s.num_soci, undefined);
 });
 
-test("correu del carnet: genera el missatge amb l'enllaç", async () => {
-  process.env.GMAIL_USER = "club@gmail.com"; process.env.GMAIL_APP_PASSWORD = "abcd efgh ijkl mnop";
-  const nm = (await import("nodemailer")).default;
-  const sent = [];
-  const orig = nm.createTransport;
-  nm.createTransport = () => ({ sendMail: async (m) => { sent.push(m); return { messageId: "x" }; } });
+test("correu del carnet amb Resend: missatge amb l'enllaç", async () => {
+  process.env.RESEND_API_KEY = "re_test"; process.env.MAIL_FROM = "Club <socis@club.test>";
+  const prev = globalThis.fetch, sent = [];
+  globalThis.fetch = async (url, opt) => { sent.push({ url, opt }); return new Response(JSON.stringify({ id: "1" }), { status: 200 }); };
   const { sendCarnet } = await import("../lib/email.js");
   await sendCarnet({ nom: "Pere", cognoms: "Mas", email: "pere@x.cat", codi: "ABCDEFGHIJKLMNOPQRSTUVWX", num_soci: 7, temporada: "2027" }, "https://web.test");
-  nm.createTransport = orig;
+  globalThis.fetch = prev;
   assert.equal(sent.length, 1);
-  assert.equal(sent[0].to, "pere@x.cat");
-  assert.match(sent[0].subject, /Nº 007/);
-  assert.match(sent[0].html, /https:\/\/web\.test\/carnet\.html\?c=ABCDEFGHIJKLMNOPQRSTUVWX/);
-  delete process.env.GMAIL_USER; delete process.env.GMAIL_APP_PASSWORD;
+  assert.equal(sent[0].url, "https://api.resend.com/emails");
+  assert.equal(sent[0].opt.headers.Authorization, "Bearer re_test");
+  const b = JSON.parse(sent[0].opt.body);
+  assert.deepEqual(b.to, ["pere@x.cat"]);
+  assert.equal(b.from, "Club <socis@club.test>");
+  assert.match(b.subject, /Nº 007/);
+  assert.match(b.html, /https:\/\/web\.test\/carnet\.html\?c=ABCDEFGHIJKLMNOPQRSTUVWX/);
+  delete process.env.RESEND_API_KEY; delete process.env.MAIL_FROM;
 });

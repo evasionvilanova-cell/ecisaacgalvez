@@ -67,7 +67,7 @@ Si el pagament online no està configurat, la botiga continua funcionant com aba
 - Supabase: executa `supabase-socis.sql` un cop.
 - Amb Redsys configurat (vegeu la secció de la botiga), el soci paga online i el carnet s'activa sol quan el banc confirma el pagament. Sense Redsys, la web desa la sol·licitud i l'admin l'activa en cobrar-la.
 
-### Correu automàtic del carnet (Gmail del club)
-1. Al compte de Google del club: activa la **verificació en 2 passos** i crea una **contrasenya d'aplicació** a https://myaccount.google.com/apppasswords (nom: «Web club»).
-2. Vercel → Settings → Environment Variables: `GMAIL_USER` = el correu del club, `GMAIL_APP_PASSWORD` = la contrasenya de 16 lletres. També cal `SUPABASE_URL` i `SUPABASE_SERVICE_ROLE_KEY` (vegeu la secció Redsys).
-3. Redeploy. A partir d'aquí: quan actives un soci a l'admin, o quan paga amb Redsys, li arriba el carnet per correu. El botó **Enviar** el torna a enviar.
+### Correu automàtic del carnet (Resend)
+1. A Resend (el mateix compte d'Evasion Print serveix) crea una **API key**.
+2. Vercel → Settings → Environment Variables: `RESEND_API_KEY` = la clau, `MAIL_FROM` = remitent d'un **domini verificat a Resend**, p. ex. `Escola de Ciclisme Isaac Gálvez <socis@evasionprint.com>`, i opcionalment `MAIL_REPLY_TO` = `ecisaacgalvez@gmail.com` (on arriben les respostes). També cal `SUPABASE_URL` i `SUPABASE_SERVICE_ROLE_KEY`.
+3. Redeploy. Quan actives un soci a l'admin, o quan paga amb Redsys, li arriba el carnet per correu. El botó **Enviar** el torna a enviar.
