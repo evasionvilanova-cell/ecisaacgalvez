@@ -974,11 +974,25 @@ function renderSocis(){
       +'<td>'+ecEsc(s.temporada)+'<br><span style="color:#6b3a55;font-size:.72rem">'+eur(s.quota)+' &middot; '+ecEsc(s.pagament||'')+'</span></td>'
       +'<td><span class="badge st-'+ecEsc(s.estat).replace(/ /g,'-')+'">'+ecEsc(s.estat)+'</span></td>'
       +'<td><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'
-      +(act?'<a class="btn bs sm" href="'+ecEsc(socUrl(s))+'" target="_blank">&#x1FAAA; Carnet</a><a class="btn bp sm" href="'+mailCarnet(s)+'">&#x2709; Enviar</a>'
+      +(act?'<a class="btn bs sm" href="'+ecEsc(socUrl(s))+'" target="_blank">&#x1FAAA; Carnet</a><button class="btn bp sm" onclick="enviarCarnet(\''+s.id+'\')">&#x2709; Enviar</button>'
            :'<button class="btn bp sm" onclick="activarSoci(\''+s.id+'\')">&#x2714; Pagat: activar</button>')
       +(act?'<button class="btn bs sm" title="Donar de baixa" onclick="baixaSoci(\''+s.id+'\')">Baixa</button>':'')
       +'<button class="btn bd2 sm" onclick="delSoci(\''+s.id+'\')">&#x1F5D1;</button></div></td></tr>';
   }).join('')+'</tbody></table>';
+}
+// Envia el carnet per correu des del Gmail del club (api/soci-email). Si no està configurat, obre el correu de l'ordinador.
+function enviarCarnet(id,auto){
+  var s=SOCIS.filter(function(x){return x.id===id;})[0];if(!s)return Promise.resolve();
+  if(!auto)toast('Enviant el carnet a '+s.email+'...');
+  return ECDB.client.auth.getSession().then(function(r){
+    var tk=r.data.session&&r.data.session.access_token;
+    return fetch('/api/soci-email',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({id:id})});
+  }).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return{st:r.status,j:j};});})
+  .then(function(x){
+    if(x.st===200){toast('✉️ Carnet enviat a '+s.email);return;}
+    if(x.j&&x.j.noEmail){if(!auto){toast("Correu automàtic no configurat: s'obre el teu correu",false);location.href=mailCarnet(s);}return;}
+    toast(x.j.error||'Error enviant el correu',false);
+  }).catch(function(){if(!auto)location.href=mailCarnet(s);});
 }
 function mailCarnet(s){
   var sub='El teu carnet de soci - Escola de Ciclisme Isaac Gálvez';
@@ -992,6 +1006,7 @@ function activarSoci(id,extra){
   var o=Object.assign({estat:'Actiu',num_soci:(nums.length?Math.max.apply(null,nums):0)+1,codi:s.codi||genCodi(),pagat_at:new Date().toISOString()},extra||{});
   if(!s.pagament||s.pagament==='Pendent')o.pagament='Manual';
   return ECDB.update('socis',id,o).then(function(){toast('Soci activat! Nº '+String(o.num_soci).padStart(3,'0'));return loadSocis();})
+    .then(function(){if(/@/.test(s.email||''))return enviarCarnet(id,true);})
     .catch(function(e){console.error(e);toast('Error activant (torna-ho a provar)',false);loadSocis();});
 }
 function baixaSoci(id){if(!confirm('Donar de baixa aquest soci? El carnet deixarà de ser vàlid.'))return;ECDB.update('socis',id,{estat:'Baixa'}).then(loadSocis);}

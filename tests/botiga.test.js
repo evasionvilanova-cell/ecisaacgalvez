@@ -128,3 +128,19 @@ test("soci: pagament denegat no s'activa", async () => {
   assert.equal(s.estat, "Pagament fallit");
   assert.equal(s.num_soci, undefined);
 });
+
+test("correu del carnet: genera el missatge amb l'enllaç", async () => {
+  process.env.GMAIL_USER = "club@gmail.com"; process.env.GMAIL_APP_PASSWORD = "abcd efgh ijkl mnop";
+  const nm = (await import("nodemailer")).default;
+  const sent = [];
+  const orig = nm.createTransport;
+  nm.createTransport = () => ({ sendMail: async (m) => { sent.push(m); return { messageId: "x" }; } });
+  const { sendCarnet } = await import("../lib/email.js");
+  await sendCarnet({ nom: "Pere", cognoms: "Mas", email: "pere@x.cat", codi: "ABCDEFGHIJKLMNOPQRSTUVWX", num_soci: 7, temporada: "2027" }, "https://web.test");
+  nm.createTransport = orig;
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "pere@x.cat");
+  assert.match(sent[0].subject, /Nº 007/);
+  assert.match(sent[0].html, /https:\/\/web\.test\/carnet\.html\?c=ABCDEFGHIJKLMNOPQRSTUVWX/);
+  delete process.env.GMAIL_USER; delete process.env.GMAIL_APP_PASSWORD;
+});

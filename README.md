@@ -66,3 +66,8 @@ Si el pagament online no està configurat, la botiga continua funcionant com aba
 - Admin → **Socis**: llistat, activar quotes cobrades a mà, enviar el carnet per correu, baixes, export CSV i configuració (quota, temporada, avantatges, com pagar).
 - Supabase: executa `supabase-socis.sql` un cop.
 - Amb Redsys configurat (vegeu la secció de la botiga), el soci paga online i el carnet s'activa sol quan el banc confirma el pagament. Sense Redsys, la web desa la sol·licitud i l'admin l'activa en cobrar-la.
+
+### Correu automàtic del carnet (Gmail del club)
+1. Al compte de Google del club: activa la **verificació en 2 passos** i crea una **contrasenya d'aplicació** a https://myaccount.google.com/apppasswords (nom: «Web club»).
+2. Vercel → Settings → Environment Variables: `GMAIL_USER` = el correu del club, `GMAIL_APP_PASSWORD` = la contrasenya de 16 lletres. També cal `SUPABASE_URL` i `SUPABASE_SERVICE_ROLE_KEY` (vegeu la secció Redsys).
+3. Redeploy. A partir d'aquí: quan actives un soci a l'admin, o quan paga amb Redsys, li arriba el carnet per correu. El botó **Enviar** el torna a enviar.
