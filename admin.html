@@ -523,7 +523,7 @@ a.btn{text-decoration:none}a.btn.bp{color:#fff!important}
         <div class="card" style="margin-bottom:1.2rem"><div class="cb" id="so-wrap" style="overflow-x:auto"><div class="ld"><div class="spin"></div></div></div></div>
         <div class="card"><div class="ch"><h3>&#x2699;&#xFE0F; Configuració de socis</h3></div><div class="cb">
           <div class="g2">
-            <div class="fg"><label>Quota (€)</label><input id="so-c-q" type="number" step="0.01" min="1" placeholder="50"></div>
+            <div class="fg"><label>Quota (€)</label><input id="so-c-q" type="number" step="0.01" min="1" placeholder="40"></div>
             <div class="fg"><label>Temporada actual</label><input id="so-c-tp" type="text" placeholder="2026-2027"><p class="hint">Pot ser un any (2027) o dos (2026-2027). Surt així al carnet.</p></div>
           </div>
           <label class="chk"><input type="checkbox" id="so-c-ob" checked> Altes de socis obertes a la web</label>
@@ -978,7 +978,7 @@ function exportCom(){
 // ---------- SOCIS ----------
 var SOCIS=[],SOCFG={};
 function socTemp(){return String(SOCFG.soci_temporada||new Date().getFullYear()).trim();}
-function socQuota(){return parseFloat(String(SOCFG.soci_quota||'50').replace(',','.'))||50;}
+function socQuota(){return parseFloat(String(SOCFG.soci_quota||'40').replace(',','.'))||40;}
 function socUrl(s){return location.origin+location.pathname.replace(/admin\.html.*$/,'')+'carnet.html?c='+encodeURIComponent(s.codi);}
 function genCodi(){var a=new Uint8Array(18);crypto.getRandomValues(a);return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function loadSocis(){
@@ -988,7 +988,7 @@ function loadSocis(){
     var tps=SOCIS.map(function(s){return s.temporada;}).concat([socTemp()]).filter(function(t,i,a){return t&&a.indexOf(t)===i;}).sort().reverse();
     var sel=document.getElementById('so-tp'),cur=sel.value||socTemp();
     sel.innerHTML=tps.map(function(t){return '<option>'+ecEsc(t)+'</option>';}).join('')+'<option value="">Totes</option>';sel.value=cur;
-    document.getElementById('so-c-q').value=SOCFG.soci_quota||'50';document.getElementById('so-c-tp').value=socTemp();
+    document.getElementById('so-c-q').value=SOCFG.soci_quota||'40';document.getElementById('so-c-tp').value=socTemp();
     document.getElementById('so-c-ob').checked=SOCFG.soci_obert!=='false';document.getElementById('so-c-av').value=SOCFG.soci_avantatges||'';document.getElementById('so-c-pg').value=SOCFG.soci_pagament||'';
     if(document.getElementById('p-socis').classList.contains('on'))renderSocis();
   }).catch(function(e){console.error(e);var w=document.getElementById('so-wrap');if(w)w.innerHTML='<div class="empty"><p>Error carregant. Has executat <b>supabase-socis.sql</b>?</p></div>';});
@@ -1087,7 +1087,7 @@ function nouSoci(){
   }).catch(function(e){console.error(e);toast('Error: '+(e.message||''),false);});
 }
 function saveSocisCfg(){
-  ECDB.setConfig({soci_quota:document.getElementById('so-c-q').value||'50',soci_temporada:document.getElementById('so-c-tp').value.trim()||String(new Date().getFullYear()),
+  ECDB.setConfig({soci_quota:document.getElementById('so-c-q').value||'40',soci_temporada:document.getElementById('so-c-tp').value.trim()||String(new Date().getFullYear()),
     soci_obert:document.getElementById('so-c-ob').checked?'true':'false',soci_avantatges:document.getElementById('so-c-av').value,soci_pagament:document.getElementById('so-c-pg').value})
     .then(function(){toast('Configuració guardada');loadSocis();}).catch(function(){toast('Error',false);});
 }

@@ -131,7 +131,7 @@ footer{background:#050505;border-top:3px solid;border-image:linear-gradient(90de
 <section style="background:var(--off)">
   <div class="sc-wrap">
     <div class="sc-info reveal">
-      <div class="sc-price"><small>Quota temporada <span id="sc-tp"></span></small><b id="sc-q">50 €</b><span>a l'any</span></div>
+      <div class="sc-price"><small>Quota temporada <span id="sc-tp"></span></small><b id="sc-q">40 €</b><span>a l'any</span></div>
       <h2>Per què fer-te soci?</h2>
       <ul class="sc-av" id="sc-av"></ul>
       <div class="sc-card-demo">
@@ -168,11 +168,11 @@ footer{background:#050505;border-top:3px solid;border-image:linear-gradient(90de
 </footer>
 
 <script>
-var ONLINE=null,CFG={},QUOTA=50;
+var ONLINE=null,CFG={},QUOTA=40;
 var DEF_AV=["Dones suport directe a l'escola i als joves ciclistes de Vilanova","Carnet de soci digital al mòbil","Descomptes a la botiga del club i en comerços col·laboradors","Prioritat a les activitats i sortides del club"];
 function eur(n){return Number(n||0).toLocaleString('ca-ES',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2});}
 function render(){
-  QUOTA=parseFloat(String(CFG.soci_quota||'50').replace(',','.'))||50;
+  QUOTA=parseFloat(String(CFG.soci_quota||'40').replace(',','.'))||40;
   document.getElementById('sc-q').textContent=eur(QUOTA);
   document.getElementById('sc-tp').textContent=CFG.soci_temporada||new Date().getFullYear();
   var av=String(CFG.soci_avantatges||'').split('\n').map(function(s){return s.trim();}).filter(Boolean);
