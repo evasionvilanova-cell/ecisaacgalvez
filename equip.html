@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Equip Cadet 2025–2026 · Ecisaacgalvez</title>
+  <title>Equip Cadet 2025–2026 · Escola de Ciclisme Isaac Gálvez</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://evasionvilanova-cell.github.io">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -323,7 +323,18 @@
     .tp-years { display: flex; gap: 4px; flex-wrap: wrap; margin-top: .45rem; }
     .tp-years span { background: rgba(252,68,157,.1); color: #c4207a; font-size: .65rem; font-weight: 800; padding: 2px 8px; border-radius: 20px; }
     .rider-card .rider-img-wrap:empty { background: linear-gradient(135deg,#1a0a12,#5a1040); min-height: 200px; }
-  </style>
+  
+/* Capçalera: logo + nom de l'escola */
+nav .brand-logo{display:flex;align-items:center;gap:.7rem;text-decoration:none;flex-shrink:0;white-space:nowrap}
+nav .brand-logo img{height:48px;width:auto;display:block}
+nav .brand-txt{display:flex;flex-direction:column;line-height:1.05}
+nav .brand-txt small{font-family:'Montserrat',sans-serif;font-size:.6rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#ff7ec3}
+nav .brand-txt b{font-family:'Raleway',sans-serif;font-size:1.15rem;font-weight:900;color:#fff}
+nav .nav-links a{white-space:nowrap}
+@media(min-width:901px) and (max-width:1560px){nav .nav-links{gap:1.1rem;margin-left:1.5rem}nav .nav-links a{font-size:.74rem;letter-spacing:.06em}nav .brand-txt b{font-size:1rem}nav .brand-txt small{font-size:.55rem;letter-spacing:.16em}}
+@media(min-width:901px) and (max-width:1300px){nav .brand-txt{display:none}nav .nav-links{gap:.75rem}nav .nav-links a{font-size:.66rem;letter-spacing:.04em}}
+@media(max-width:380px){nav .brand-txt b{font-size:.95rem}nav .brand-txt small{font-size:.5rem;letter-spacing:.12em}}
+</style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/ecdb.js"></script>
@@ -334,7 +345,7 @@
 
   <!-- NAV -->
   <nav>
-    <a href="index.html" class="nav-logo">Eci<span>Isaac</span>Galvez</a>
+    <a href="index.html" class="brand-logo" aria-label="Escola de Ciclisme Isaac Gálvez — Inici"><img src="images/logo-web.png" alt="Logo Escola de Ciclisme Isaac Gálvez"><span class="brand-txt"><small>Escola de Ciclisme</small><b>Isaac Gálvez</b></span></a>
     <ul class="nav-links">
     <li><a href="escola.html">Escola</a></li>
     <li><a href="competicions.html">Competicions</a></li>
