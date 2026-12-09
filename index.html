@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Escola de Ciclisme Ecisaacgalvez</title>
+  <title>Escola de Ciclisme Isaac Gálvez · Vilanova i la Geltrú</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;900&family=Raleway:wght@300;400;700;900&display=swap" rel="stylesheet" />
   <style>
@@ -34,6 +34,19 @@
       background: linear-gradient(135deg, var(--dark) 0%, #3a0a25 100%);
       box-shadow: 0 2px 30px rgba(252,68,157,0.2);
     }
+
+
+    .nav-logo { display: flex; align-items: center; gap: .8rem; text-decoration: none; }
+    .nav-brand { display: flex; flex-direction: column; line-height: 1.05; }
+    .nav-brand small { font-family: 'Montserrat', sans-serif; font-size: .62rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--pink-light, #ff7ec3); }
+    .nav-brand b { font-family: 'Raleway', sans-serif; font-size: 1.25rem; font-weight: 900; color: #fff; letter-spacing: .01em; }
+    .nav-logo, .nav-brand small, .nav-brand b, .nav-links a { white-space: nowrap; }
+    .nav-logo { flex-shrink: 0; }
+    @media (min-width: 901px) and (max-width: 1560px) { nav .nav-links { gap: 1.1rem; margin-left: 1.5rem; } nav .nav-links a { font-size: .74rem; letter-spacing: .06em; } .nav-brand b { font-size: 1.05rem; } .nav-brand small { font-size: .55rem; letter-spacing: .16em; } }
+    @media (min-width: 901px) and (max-width: 1300px) { .nav-brand { display: none; } nav .nav-links { gap: .75rem; } nav .nav-links a { font-size: .66rem; letter-spacing: .04em; } }
+    @media (max-width: 380px) { .nav-brand b { font-size: 1rem; } .nav-brand small { font-size: .52rem; letter-spacing: .12em; } }
+    .footer-brand { text-align: center; margin-top: .6rem; color: #fff; font-family: 'Raleway', sans-serif; font-weight: 900; font-size: 1rem; }
+    .footer-brand small { display: block; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.5); margin-top: .2rem; }
 
     .nav-logo img {
       height: 60px;
@@ -470,9 +483,10 @@
 
   <!-- NAV -->
   <nav>
-    <div class="nav-logo">
-      <img src="images/logo-web.png" alt="Ecisaacgalvez logo" />
-    </div>
+    <a href="index.html" class="nav-logo" aria-label="Escola de Ciclisme Isaac Gálvez — Inici">
+      <img src="images/logo-web.png" alt="Logo Escola de Ciclisme Isaac Gálvez" />
+      <span class="nav-brand"><small>Escola de Ciclisme</small><b>Isaac Gálvez</b></span>
+    </a>
     <ul class="nav-links">
       <li><a href="escola.html">Escola</a></li>
       <li><a href="competicions.html">Competicions</a></li>
@@ -506,7 +520,7 @@
   <section class="hero" id="inici">
     <div class="hero-inner">
       <div class="hero-text">
-        <div class="hero-tag" data-cfg="hero_tag">Vilanova i la Geltrú · Ciclisme</div>
+        <div class="hero-tag" data-cfg="hero_tag">Escola de Ciclisme Isaac Gálvez · Vilanova i la Geltrú</div>
         <h1><span data-cfg="hero_title">Ciclisme</span><span class="accent" data-cfg="hero_subtitle">per a joves</span></h1>
         <p class="hero-sub" data-cfg="hero_desc">Entrenaments i competicions per a nens i nenes de 6 a 14 anys al circuit de Vilanova i la Geltrú.</p>
         <div class="hero-btns">
@@ -690,7 +704,8 @@
 
 <footer>
     <div class="footer-logo">
-      <img src="images/logo-web.png" alt="Ecisaacgalvez" />
+      <img src="images/logo-web.png" alt="Logo Escola de Ciclisme Isaac Gálvez" />
+      <div class="footer-brand">Escola de Ciclisme Isaac Gálvez<small>Vilanova i la Geltrú</small></div>
     </div>
     <ul class="footer-links">
       <li><a href="#inici">Inici</a></li>
@@ -701,7 +716,7 @@
     <li><a href="contacte.html">Contacte</a></li>
       <li><a href="#inscripcio">Inscriu-te</a></li>
     </ul>
-    <p class="footer-copy">© 2025 Escola de Ciclisme Ecisaacgalvez · Vilanova i la Geltrú</p>
+    <p class="footer-copy">© 2025 Escola de Ciclisme Isaac Gálvez · Vilanova i la Geltrú</p>
   </footer>
 
   <script>
