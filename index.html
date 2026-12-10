@@ -700,6 +700,7 @@
     .sp-logo-wrap img{max-height:72px;max-width:100%;width:auto;height:auto;object-fit:contain}
     .sp-logo-wrap span{color:#1a0a12!important;text-align:center}
     #sponsor-track:hover{animation-play-state:paused}
+    @media (prefers-reduced-motion:reduce){#sponsor-track{animation-duration:240s!important}}
   </style>
 
 <footer>
@@ -775,6 +776,9 @@
           }).join('');
           // Duplicar per efecte infinit
           track.innerHTML = items + items;
+          // Velocitat constant (px/segon) sigui quin sigui el nombre de logos: cada logo ocupa 180px + 24px de separació
+          var SPEED = 30;
+          track.style.animationDuration = Math.max(20, Math.round(data.length * 204 / SPEED)) + 's';
           // Retalla automàticament els marges buits dels logos perquè es vegin grans
           track.querySelectorAll('img').forEach(function(im){ ECDB.trimImg(im); });
         }).catch(function(){});
