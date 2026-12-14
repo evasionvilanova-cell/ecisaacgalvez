@@ -51,6 +51,36 @@ h2{font-family:'Raleway',sans-serif;font-size:clamp(1.8rem,4vw,3rem);font-weight
 .comp-actions{flex-shrink:0}
 .btn-fed{display:inline-flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,var(--pk),var(--pkd));color:#fff;text-decoration:none;border-radius:8px;padding:.5rem 1rem;font-family:'Montserrat',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 4px 12px rgba(252,68,157,.25);transition:all .2s}
 .btn-fed:hover{box-shadow:0 6px 18px rgba(252,68,157,.45);transform:translateY(-1px)}
+/* VISTA CALENDARI */
+.view-sw{display:inline-flex;background:#fff;border:1.5px solid rgba(252,68,157,.2);border-radius:50px;padding:3px;margin-left:auto}
+.view-sw button{border:0;background:none;color:var(--gr);border-radius:50px;padding:.35rem .95rem;font-family:'Montserrat',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.view-sw button.on{background:linear-gradient(135deg,var(--pk),var(--pkd));color:#fff}
+.cal{background:#fff;border-radius:18px;border:1px solid rgba(252,68,157,.12);box-shadow:0 2px 12px rgba(0,0,0,.04);overflow:hidden}
+.cal-h{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;background:linear-gradient(135deg,var(--dk),var(--dk3));color:#fff}
+.cal-h b{font-family:'Raleway',sans-serif;font-size:1.35rem;font-weight:900;text-transform:capitalize}
+.cal-h button{background:rgba(252,68,157,.2);border:1px solid rgba(252,68,157,.45);color:#fff;width:38px;height:38px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+.cal-h button:hover{background:var(--pk)}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-wd{padding:.55rem;text-align:center;font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gr);background:var(--off);border-bottom:1px solid rgba(252,68,157,.1)}
+.cal-d{min-height:105px;padding:.35rem;border-right:1px solid rgba(252,68,157,.08);border-bottom:1px solid rgba(252,68,157,.08);display:flex;flex-direction:column;gap:3px;min-width:0}
+.cal-d:nth-child(7n){border-right:0}
+.cal-d.out{background:#fcf7fa}
+.cal-d.out .cal-n{opacity:.3}
+.cal-d.today .cal-n{background:var(--pk);color:#fff;border-radius:50%}
+.cal-n{font-size:.75rem;font-weight:700;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.cal-e{display:block;border:0;text-align:left;width:100%;background:linear-gradient(135deg,var(--pk),var(--pkd));color:#fff;border-radius:6px;padding:3px 6px;font-family:'Montserrat',sans-serif;font-size:.66rem;font-weight:700;line-height:1.25;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-e.cont{opacity:.65}
+.cal-e.st-open{background:linear-gradient(135deg,#22c55e,#15803d)}
+.cal-e.st-done{background:#b9a3b0}
+.cal-e.st-canc{background:#ef4444;text-decoration:line-through}
+.cal-m-t{font-family:'Raleway',sans-serif;font-weight:900;font-size:1.1rem;margin:1.8rem 0 .9rem}
+.cal-pop{position:fixed;inset:0;background:rgba(26,10,18,.55);display:none;align-items:center;justify-content:center;z-index:200;padding:1rem}
+.cal-pop.on{display:flex}
+.cal-pop>div{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:1.6rem;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.cal-pop .x{position:absolute;top:.8rem;right:.8rem;border:0;background:var(--off);width:32px;height:32px;border-radius:50%;cursor:pointer;color:var(--pkd);font-size:1rem}
+.cal-pop h3{font-family:'Raleway',sans-serif;font-weight:900;font-size:1.3rem;line-height:1.2;padding-right:2rem}
+.cal-pop .dt{color:var(--pk);font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem}
+@media(max-width:700px){.cal-d{min-height:52px;padding:.2rem;align-items:center}.cal-e{width:8px;height:8px;padding:0;border-radius:50%;font-size:0}.cal-wd{font-size:.55rem;padding:.4rem 0}.view-sw{margin-left:0}}
 /* STATS */
 .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-bottom:3rem}
 .st{background:var(--off);border-radius:14px;padding:1.2rem;text-align:center;border:1px solid rgba(252,68,157,.1)}
@@ -126,11 +156,14 @@ nav .nav-links a{white-space:nowrap}
     <button class="filter-btn" onclick="filterComps('Infantil',this)">Infantil</button>
     <button class="filter-btn" onclick="filterComps('Base',this)">Base</button>
     <button class="filter-btn" onclick="filterComps('Inscripcio oberta',this)">Inscripcio oberta</button>
+    <div class="view-sw"><button id="vw-list" class="on" onclick="setView('list')">&#x2630; Llista</button><button id="vw-cal" onclick="setView('cal')">&#x1F4C5; Calendari</button></div>
   </div>
   <div class="comp-list" id="comp-list">
     <div class="ld"><div class="spin"></div> Carregant competicions...</div>
   </div>
 </section>
+
+<div class="cal-pop" id="cal-pop" onclick="if(event.target===this)closePop()"><div id="cal-pop-c"></div></div>
 
 <footer>
   <p class="footer-copy">&copy; 2025 Escola de Ciclisme Ecisaacgalvez &middot; Vilanova i la Geltru</p>
@@ -161,14 +194,9 @@ function sb(s){
   return'bpk';
 }
 
-function renderComps(data){
-  var list=document.getElementById('comp-list');
-  if(!data||!data.length){
-    list.innerHTML='<div class="empty"><div style="font-size:2.5rem;margin-bottom:.75rem">&#x1F4C5;</div><p style="font-size:.85rem">Cap competicio per mostrar</p></div>';
-    return;
-  }
+function listHTML(data){
   var sorted=data.slice().sort(function(a,b){return new Date(a.date||0)-new Date(b.date||0);});
-  list.innerHTML=sorted.map(function(c){
+  return sorted.map(function(c){
     var d=fd(c.date);
     return '<div class="comp-item">'
       +'<div class="comp-date-block"><div class="comp-day">'+d.day+'</div><div class="comp-month">'+d.month+'</div></div>'
@@ -188,6 +216,17 @@ function renderComps(data){
   }).join('');
 }
 
+function renderComps(data){
+  shown=data||[];
+  if(view==='cal'){renderCal();return;}
+  var list=document.getElementById('comp-list');
+  if(!shown.length){
+    list.innerHTML='<div class="empty"><div style="font-size:2.5rem;margin-bottom:.75rem">&#x1F4C5;</div><p style="font-size:.85rem">Cap competicio per mostrar</p></div>';
+    return;
+  }
+  list.innerHTML=listHTML(shown);
+}
+
 function filterComps(cat,btn){
   document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('on');});
   btn.classList.add('on');
@@ -202,6 +241,68 @@ function updateStats(data){
   document.getElementById('st-pend').textContent=data.filter(function(c){return c.status==='Pendent';}).length;
   document.getElementById('st-done').textContent=data.filter(function(c){return c.status==='Completada';}).length;
 }
+
+
+/* ===== VISTA CALENDARI PER MESOS ===== */
+var view='list', shown=[], calY=null, calM=null;
+var MESOS=['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'];
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pd(s){s=String(s||'').split('T')[0];var p=s.split('-');if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d)?null:d;}
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+/* Curses de diversos dies: llegeix "Del 13 al 14..." o "Del 9 a l'11..." de les notes */
+function endDate(c){
+  var s=pd(c.date);if(!s)return null;
+  var m=String(c.notes||'').match(/del\s+(\d{1,2})\s+(?:al|a\s+l['’])\s*(\d{1,2})/i);
+  if(m&&+m[1]===s.getDate()){var e=+m[2];var d=new Date(s.getFullYear(),s.getMonth(),e);if(e<s.getDate())d=new Date(s.getFullYear(),s.getMonth()+1,e);if(d>s&&(d-s)<15*864e5)return d;}
+  return s;
+}
+function stc(s){return s==='Inscripcio oberta'?' st-open':s==='Completada'?' st-done':s==='Cancellada'?' st-canc':'';}
+function setView(v){
+  view=v;
+  document.getElementById('vw-list').classList.toggle('on',v==='list');
+  document.getElementById('vw-cal').classList.toggle('on',v==='cal');
+  if(v==='cal'&&calY===null){
+    var now=new Date();now.setHours(0,0,0,0);
+    var fut=allComps.map(function(c){return pd(c.date);}).filter(function(d){return d&&d>=now;}).sort(function(a,b){return a-b;});
+    var f=fut[0]||now;calY=f.getFullYear();calM=f.getMonth();
+  }
+  renderComps(shown);
+}
+function calMove(n){calM+=n;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}renderCal();}
+function renderCal(){
+  var list=document.getElementById('comp-list');
+  var byDay={};
+  shown.forEach(function(c,i){
+    var s=pd(c.date);if(!s)return;var e=endDate(c);
+    for(var d=new Date(s);d<=e;d.setDate(d.getDate()+1)){var k=ymd(d);(byDay[k]=byDay[k]||[]).push({c:c,i:i,cont:d>s});}
+  });
+  var first=new Date(calY,calM,1),off=(first.getDay()+6)%7,start=new Date(calY,calM,1-off);
+  var last=new Date(calY,calM+1,0),cells=Math.ceil((off+last.getDate())/7)*7,today=ymd(new Date());
+  var h='<div class="cal"><div class="cal-h"><button onclick="calMove(-1)" aria-label="Mes anterior">&#x2039;</button><b>'+MESOS[calM]+' '+calY+'</b><button onclick="calMove(1)" aria-label="Mes següent">&#x203A;</button></div><div class="cal-g">';
+  ['Dl','Dt','Dc','Dj','Dv','Ds','Dg'].forEach(function(w){h+='<div class="cal-wd">'+w+'</div>';});
+  for(var j=0;j<cells;j++){
+    var d=new Date(start);d.setDate(start.getDate()+j);var k=ymd(d);
+    h+='<div class="cal-d'+(d.getMonth()!==calM?' out':'')+(k===today?' today':'')+'"><div class="cal-n">'+d.getDate()+'</div>';
+    (byDay[k]||[]).forEach(function(x){h+='<button class="cal-e'+stc(x.c.status)+(x.cont?' cont':'')+'" title="'+esc(x.c.name)+'" onclick="openPop('+x.i+')">'+esc(x.c.name)+'</button>';});
+    h+='</div>';
+  }
+  h+='</div></div>';
+  var mes=shown.filter(function(c){var s=pd(c.date);return s&&s.getFullYear()===calY&&s.getMonth()===calM;}).sort(function(a,b){return pd(a.date)-pd(b.date);});
+  h+='<div class="cal-m-t">Curses de '+MESOS[calM]+' ('+mes.length+')</div>';
+  h+=mes.length?'<div class="comp-list">'+listHTML(mes)+'</div>':'<div class="empty"><p style="font-size:.85rem">Cap cursa aquest mes</p></div>';
+  list.innerHTML=h;
+}
+function openPop(i){
+  var c=shown[i];if(!c)return;var s=pd(c.date),e=endDate(c);
+  var dt=s?(s.getDate()+(e>s?'–'+e.getDate():'')+' '+MESOS[(e||s).getMonth()]+' '+s.getFullYear()):'';
+  document.getElementById('cal-pop-c').innerHTML='<button class="x" onclick="closePop()">&#x2715;</button><div class="dt">'+esc(dt)+'</div><h3>'+esc(c.name)+'</h3>'
+    +'<div class="comp-meta" style="margin-top:.7rem">'+(c.place?'<span class="comp-place">&#x1F4CD; '+esc(c.place)+'</span>':'')+'<span class="badge bpk">'+esc(c.cat)+'</span><span class="badge '+sb(c.status)+'">'+esc(c.status)+'</span></div>'
+    +(c.notes?'<p style="margin-top:.8rem;font-size:.82rem;color:var(--gr)">'+esc(c.notes)+'</p>':'')
+    +(c.url?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener" class="btn-fed" style="margin-top:1.1rem">&#x1F517; Inscripció a la Federació</a>':'');
+  document.getElementById('cal-pop').classList.add('on');
+}
+function closePop(){document.getElementById('cal-pop').classList.remove('on');}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePop();});
 
 window.onload=function(){
   var api=1;
